@@ -111,8 +111,9 @@ def test_incomplete_advisory_check_returns_failure(monkeypatch, capsys):
 @pytest.mark.parametrize(
     "package,bad,good",
     [
-        ("fastmcp", "3.4.2", "4.2.3"),
-        ("fastmcp", "4.0.11", "4.2.3"),
+        ("fastmcp", "3.4.2", "4.2.4"),
+        ("fastmcp", "4.0.11", "4.2.4"),
+        ("fastmcp", "4.2.3", "4.2.4"),
         ("anyio", "4.14.0", "4.14.2"),
         ("certifi", "2026.6.17", "2026.10.19"),
         ("cryptography", "49.0.0", "50.0.0"),
