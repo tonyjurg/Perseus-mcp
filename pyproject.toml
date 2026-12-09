@@ -32,7 +32,7 @@ classifiers = [
 ]
 dependencies = [
   "defusedxml>=0.7.1",
-  "fastmcp>=4.2.4,<5",
+  "fastmcp>=4.2.7,<5",
   "httpx>=0.27.0",
   "platformdirs>=4.0.0",
   # Security floors also constrain already-installed transitive dependencies.
@@ -59,6 +59,7 @@ dev = [
   "wheel>=0.46.2",
 ]
 security = [
+  "filelock>=4.3.0",
   "packaging>=24",
   "pip-audit>=2.10.1",
 ]

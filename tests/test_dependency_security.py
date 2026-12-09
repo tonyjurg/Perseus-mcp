@@ -111,9 +111,10 @@ def test_incomplete_advisory_check_returns_failure(monkeypatch, capsys):
 @pytest.mark.parametrize(
     "package,bad,good",
     [
-        ("fastmcp", "3.4.2", "4.2.4"),
-        ("fastmcp", "4.0.11", "4.2.4"),
-        ("fastmcp", "4.2.3", "4.2.4"),
+        ("fastmcp", "3.4.2", "4.2.7"),
+        ("fastmcp", "4.0.11", "4.2.7"),
+        ("fastmcp", "4.2.3", "4.2.7"),
+        ("fastmcp", "4.2.6", "4.2.7"),
         ("anyio", "4.14.0", "4.14.2"),
         ("certifi", "2026.6.17", "2026.10.19"),
         ("cryptography", "49.0.0", "50.0.0"),
@@ -132,6 +133,16 @@ def test_published_requirements_reject_known_vulnerable_versions(package, bad, g
     assert good in requirements[package].specifier
     if package == "fastmcp":
         assert "5.0.0" not in requirements[package].specifier
+
+
+def test_security_extra_requires_patched_filelock():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    requirements = {
+        Requirement(line).name.lower(): Requirement(line)
+        for line in project["project"]["optional-dependencies"]["security"]
+    }
+    assert "4.2.12" not in requirements["filelock"].specifier
+    assert "4.3.0" in requirements["filelock"].specifier
 
 
 def test_portable_lock_has_reviewable_public_artifacts_and_hashes():
