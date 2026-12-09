@@ -1,11 +1,12 @@
 # Dependency and runtime security
 
-The supported dependency baseline is FastMCP `>=4.2.4,<5`. The published
+The supported dependency baseline is FastMCP `>=4.2.7,<5`. The published
 package also sets security floors for AnyIO, certifi, cryptography, dnspython,
 pydantic-settings, and PyJWT. These constrain existing pip environments as well
 as new installs; updating FastMCP alone can otherwise retain vulnerable packages.
-Build and test tools have security floors too; these do not add test tools to
-the end-user server installation.
+The security extra floors filelock at 4.3.0 because pip-audit installs it
+through cachecontrol. Build and test tools have security floors too; these do
+not add test tools to the end-user server installation.
 
 Use current security patches for your Python minor version. CI uses
 Python 3.11.18, 3.12.16, and 3.13.18; `.python-version` selects 3.13.18
