@@ -146,6 +146,14 @@ perseus_mcp.tools.search
    :private-members:
    :special-members: __init__
 
+perseus_mcp.tools.health
+------------------------
+
+.. automodule:: perseus_mcp.tools.health
+   :members:
+   :private-members:
+   :special-members: __init__
+
 perseus_mcp.tools.scaife
 ------------------------
 

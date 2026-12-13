@@ -126,7 +126,7 @@
       "purpose": "Provide an indexed reference to every currently registered MCP tool, grouped by passage/navigation, discovery, search, Scaife retrieval, and cache management. Summarize signatures, validation, output format, and the most suitable workflow stage.",
       "page_notes": [
         {
-          "content": "Derive the definitive list from @mcp.tool registrations in src/perseus_mcp/server.py and verify it against README.md (23 tools) and tests. Do not preserve the old thirteen-tool count. Keep detailed behavior in the category child pages. Note that every tool returns a text payload: raw CTS XML, Scaife JSON, locally shaped JSON, or readable plaintext."
+          "content": "Derive the definitive list from @mcp.tool registrations in src/perseus_mcp/server.py and verify it against README.md (24 tools) and tests. Do not preserve the old thirteen-tool count. Keep detailed behavior in the category child pages. Note that every tool returns a text payload: raw CTS XML, Scaife JSON, locally shaped JSON, or readable plaintext."
         }
       ]
     },

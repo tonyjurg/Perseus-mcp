@@ -871,5 +871,33 @@
       }
     },
     "signature": "(urn: 'str') -> 'str'"
+  },
+  "probe_endpoints": {
+    "schema": {
+      "description": "Check whether the Perseus CTS and Scaife endpoints are reachable and usable.\n\nSends one small live request each to Perseus CTS and to Scaife library,\npassage, and search, bypassing the metadata cache. In the JSON result,\n`reachable` means the server answered and `ok` means it also returned a\nvalid payload. `reachable` is null when no request was sent because of a\nrate-limit cooldown. `timeout_seconds` applies to each probe (1-60).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "timeout_seconds": {
+            "default": 10.0,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "outputSchema": {
+        "properties": {
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "type": "object",
+        "x-fastmcp-wrap-result": true
+      }
+    },
+    "signature": "(timeout_seconds: 'float' = 10.0) -> 'str'"
   }
 }

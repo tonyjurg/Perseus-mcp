@@ -35,6 +35,7 @@ helpers return locally shaped JSON or readable text.
 - `get_scaife_library_metadata(urn)` — get Scaife JSON metadata for a library URN.
 - `get_scaife_passage_json(urn)` — get Scaife JSON for a passage URN.
 - `get_scaife_passage_text(urn)` — get Scaife plaintext for a passage URN.
+- `probe_endpoints(timeout_seconds=10.0)` — check live reachability of Perseus CTS and Scaife library, passage, and search endpoints (`timeout_seconds`: 1–60).
 
 ## Greek Search Input
 

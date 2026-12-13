@@ -47,6 +47,7 @@ from . import upstream as _upstream
 from .tools import cache as _tools_cache
 from .tools import cts as _tools_cts
 from .tools import discovery as _tools_discovery
+from .tools import health as _tools_health
 from .tools import scaife as _tools_scaife
 from .tools import search as _tools_search
 
@@ -64,6 +65,7 @@ _MODULES = (
     _tools_discovery,
     _tools_search,
     _tools_scaife,
+    _tools_health,
 )
 _OWNERS = {name: module for module in _MODULES for name in module.__all__}
 _OWNERS.update(
