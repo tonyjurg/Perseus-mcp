@@ -32,7 +32,7 @@ classifiers = [
 ]
 dependencies = [
   "defusedxml>=0.7.1",
-  "fastmcp>=4.2.7,<5",
+  "fastmcp>=4.2.9,<5",
   "httpx>=0.27.0",
   "platformdirs>=4.0.0",
   # Security floors also constrain already-installed transitive dependencies.

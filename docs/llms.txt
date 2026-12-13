@@ -2,7 +2,7 @@
 
 > Perseus MCP is a local FastMCP server that gives MCP-capable clients structured tools for discovering, searching, retrieving, and navigating Greek and Latin texts through the Perseus CTS and Scaife services.
 
-The project is intended for classicists, students, developers, and LLM clients. The server runs locally over stdio, requires Python 3.11 or newer, and exposes 23 text-returning MCP tools. Perseus and Scaife operations require no API key; the optional OpenRouter notebooks require their own OpenRouter credentials.
+The project is intended for classicists, students, developers, and LLM clients. The server runs locally over stdio, requires Python 3.11 or newer, and exposes 24 text-returning MCP tools. Perseus and Scaife operations require no API key; the optional OpenRouter notebooks require their own OpenRouter credentials.
 
 Install with `python -m pip install perseus-mcp`, then launch `perseus-mcp` or `python -m perseus_mcp`. From a repository checkout, use `uv sync --locked` followed by `uv run --locked perseus-mcp` to use the tested dependency versions.
 
@@ -49,6 +49,7 @@ URN inputs must use CTS structure (`urn:cts:namespace:textgroup.work:passage`) a
 - Search: `search_perseus`, `search_within_text`, `get_passage_highlights` return Scaife JSON, with optional author-scope metadata/filtering for corpus searches.
 - Scaife retrieval: `get_scaife_library_metadata`, `get_scaife_passage_json` return JSON; `get_scaife_passage_text` returns plaintext.
 - Cache management: `get_cache_status`, `refresh_metadata_cache`, `clear_metadata_cache` return JSON summaries.
+- Diagnostics: `probe_endpoints` returns JSON reachability results for Perseus CTS and Scaife endpoints.
 
 JSON and XML are returned as text payloads. Use the API reference for exact signatures and defaults. Paginated discovery/reference tools use `limit`, `offset`, `total_count`, `returned_count`, and `has_more`; limits are 1–500. `search_within_text` uses `size` (1–500) and `offset`; corpus search uses `page_num`.
 

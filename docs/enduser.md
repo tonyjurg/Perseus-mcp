@@ -398,7 +398,7 @@ For ambiguous ASCII input, set `query_format="betacode"` to convert it or
 
 ## Tool groups
 
-The server currently provides 23 text-returning tools.
+The server currently provides 24 text-returning tools.
 
 ### Passage and navigation
 
@@ -446,6 +446,17 @@ invented if references or request metadata are missing.
 - `get_cache_status`
 - `refresh_metadata_cache`
 - `clear_metadata_cache`
+
+### Diagnostics
+
+- `probe_endpoints`
+
+`probe_endpoints` sends one small live request to Perseus CTS and to Scaife
+library, passage, and search, and returns JSON. For each endpoint, `reachable`
+means the server answered and `ok` means it also returned a valid payload; an
+access challenge or HTTP error is therefore reachable but not ok. `reachable`
+is null if a rate-limit cooldown prevented the request. `timeout_seconds`
+(1–60, default 10) applies to each probe.
 
 Raw CTS tools return XML text. Search tools return Scaife JSON text. Discovery
 tools return locally shaped JSON text. `get_passage_plaintext` returns readable
