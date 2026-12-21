@@ -1,6 +1,6 @@
 # Dependency and runtime security
 
-The supported dependency baseline is FastMCP `>=4.2.7,<5`. The published
+The supported dependency baseline is FastMCP `>=4.2.10,<5`. The published
 package also sets security floors for AnyIO, certifi, cryptography, dnspython,
 pydantic-settings, and PyJWT. These constrain existing pip environments as well
 as new installs; updating FastMCP alone can otherwise retain vulnerable packages.
