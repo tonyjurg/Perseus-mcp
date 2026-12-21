@@ -1,4 +1,4 @@
-[![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) [![Docs](https://img.shields.io/badge/docs-%F0%9F%93%96-success.svg)](https://tonyjurg.github.io/Perseus-mcp/) [![Tools](https://img.shields.io/badge/MCP%20Tools-23-blue.svg)](#features) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20708960-007ec6.svg)](https://doi.org/10.5281/zenodo.20708960) [![PyPI Version](https://img.shields.io/pypi/v/perseus-mcp)](https://pypi.org/project/perseus-mcp/) [![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)](https://www.python.org/) ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white) [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/tonyjurg/Perseus-mcp)
+[![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) [![Docs](https://img.shields.io/badge/docs-%F0%9F%93%96-success.svg)](https://tonyjurg.github.io/Perseus-mcp/) [![Tools](https://img.shields.io/badge/MCP%20Tools-24-blue.svg)](#features) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20708960-007ec6.svg)](https://doi.org/10.5281/zenodo.20708960) [![PyPI Version](https://img.shields.io/pypi/v/perseus-mcp)](https://pypi.org/project/perseus-mcp/) [![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python)](https://www.python.org/) ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white) [![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/tonyjurg/Perseus-mcp)
 
 # Perseus-mcp
 
@@ -8,7 +8,7 @@ A high-quality MCP server for Classical Greek and Latin literature. It runs as a
 
 ## Features
 
-This server exposes twenty-three MCP tools. Every tool returns a text payload: some
+This server exposes twenty-four MCP tools. Every tool returns a text payload: some
 are raw Perseus CTS XML or Scaife JSON, while the discovery and plaintext
 helpers return locally shaped JSON or readable text.
 
@@ -35,6 +35,7 @@ helpers return locally shaped JSON or readable text.
 - `get_scaife_library_metadata(urn)` — get Scaife JSON metadata for a library URN.
 - `get_scaife_passage_json(urn)` — get Scaife JSON for a passage URN.
 - `get_scaife_passage_text(urn)` — get Scaife plaintext for a passage URN.
+- `probe_endpoints(timeout_seconds=10.0)` — check live reachability of Perseus CTS and Scaife library, passage, and search endpoints (`timeout_seconds`: 1–60).
 
 ## Greek Search Input
 
@@ -532,7 +533,7 @@ Restart Claude Desktop; the Perseus tools appear in the tools list.
 claude mcp add perseus -- uv --directory /full/path/to/Perseus-mcp run perseus-mcp
 ```
 
-Verified against a stdio MCP handshake: all 23 tools register and live calls return (tested with `search_perseus` and `list_text_groups`).
+The MCP tool-contract test verifies registration of all 24 tools. Stdio and live-call smoke tests have also exercised `search_perseus` and `list_text_groups`.
 
 ## Build a PyPI distribution
 

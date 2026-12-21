@@ -8,7 +8,7 @@ Existing notebooks continue to use::
 
     client = Client(server.mcp)
 
-All 23 tool names, argument defaults, descriptions, return formats, and the
+All existing tool names, argument defaults, descriptions, return formats, and the
 ``perseus-mcp`` / ``python -m perseus_mcp`` entry points remain unchanged.
 Direct calls such as ``await server.get_passage(urn)`` and the notebook's
 ``server._normalize_query_for_search(...)`` helper still work.

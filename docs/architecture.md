@@ -176,6 +176,7 @@ All tools are decorated with `@mcp.tool` and become MCP-exposed functions.
 - `get_scaife_library_metadata(urn)` → Scaife `/library/<urn>/json/`
 - `get_scaife_passage_json(urn)` → Scaife `/library/passage/<urn>/json/`
 - `get_scaife_passage_text(urn)` → Scaife `/library/passage/<urn>/text/`
+- `probe_endpoints(timeout_seconds=10.0)` → one uncached request each to CTS `GetPassage` and Scaife library, passage, and search, reported as JSON
 
 Scaife library and passage helpers percent-encode the caller-supplied URN as
 one URL path segment. CTS separators such as `:` and `.` remain readable, while

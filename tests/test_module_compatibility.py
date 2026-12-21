@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_tool_contract_matches_monolithic_server():
-    """Compare all 23 tool schemas and signatures with main before extraction."""
+    """Compare all 24 tool schemas and signatures with main before extraction."""
     # Captured from 709555e before moving definitions. Only protocol fields
     # relevant to callers are retained, excluding FastMCP's incidental metadata.
     expected = json.loads(
@@ -26,7 +26,7 @@ def test_tool_contract_matches_monolithic_server():
         """Use the same in-process client connection as the existing notebooks."""
         async with Client(server.mcp) as client:
             tools = await client.list_tools()
-        assert len(tools) == len(expected) == 23
+        assert len(tools) == len(expected) == 24
         return {
             tool.name: {
                 "schema": {
@@ -71,6 +71,8 @@ def test_mcp_tools_advertise_cache_side_effects_and_external_access():
     assert hints["find_author_names"].readOnlyHint is False
     assert hints["search_perseus"].readOnlyHint is False
     assert hints["get_cache_status"].openWorldHint is False
+    assert hints["probe_endpoints"].readOnlyHint is True
+    assert hints["probe_endpoints"].openWorldHint is True
     assert hints["refresh_metadata_cache"].readOnlyHint is False
     assert hints["refresh_metadata_cache"].destructiveHint is False
     assert hints["clear_metadata_cache"].readOnlyHint is False
