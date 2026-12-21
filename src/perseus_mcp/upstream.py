@@ -56,7 +56,11 @@ def validate_retry_policy() -> None:
 
 
 def retry_allowed(code: str, status: int | None = None) -> bool:
-    """Return the configured retry hint, otherwise using error-code and HTTP-status defaults."""
+    """Return the configured retry hint, otherwise using error-code and HTTP-status defaults.
+
+    The configured JSON retry policy can override defaults per error code.
+    This is client guidance only; the server does not automatically retry.
+    """
     overrides = _retry_policy(os.environ.get("PERSEUS_MCP_RETRY_POLICY", ""))
     if code in overrides:
         return overrides[code]
@@ -66,7 +70,12 @@ def retry_allowed(code: str, status: int | None = None) -> bool:
 
 
 def parse_retry_after(value: str | None, *, now: datetime | None = None) -> int | None:
-    """Convert Retry-After to a delay capped at one hour."""
+    """Convert Retry-After to a delay capped at one hour.
+
+    Accepts a nonnegative delay in seconds or an HTTP date. The result is a
+    bounded delay in seconds, up to 3600, or None when no usable value was
+    provided.
+    """
     if value is None:
         return None
     value = value.strip()
@@ -207,7 +216,11 @@ def validate_search(text: str) -> None:
 
 
 def validate_catalogue(text: str) -> None:
-    """Validate Scaife textgroup catalogue JSON and reject embedded errors."""
+    """Validate Scaife textgroup catalogue JSON and reject embedded errors.
+
+    The validated text must contain the expected catalogue shape and no
+    embedded error response. Invalid payloads are mapped to UpstreamFailure.
+    """
     data = _json(text)
     if not isinstance(data, dict) or not _objects(data.get("text_groups")):
         _invalid()
@@ -216,7 +229,12 @@ def validate_catalogue(text: str) -> None:
 
 
 def validate_metadata(text: str) -> None:
-    """Require a CTS URN in Scaife metadata JSON and reject embedded errors."""
+    """Require a CTS URN in Scaife metadata JSON and reject embedded errors.
+
+    Checks that metadata is an object containing the expected URN identity
+    and no embedded error. A caller receives a consistent INVALID_PAYLOAD
+    error when upstream rejects the requested resource.
+    """
     data = _json(text)
     if not isinstance(data, dict) or not isinstance(data.get("urn"), str):
         _invalid()

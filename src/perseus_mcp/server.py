@@ -138,7 +138,13 @@ class _ServerModule(ModuleType):
 
 
 def main() -> None:
-    """Validate configuration and run the shared MCP server over stdio."""
+    """Validate configuration and run the shared MCP server over stdio.
+
+    This is the installed perseus-mcp entry point and the target of python
+    -m perseus_mcp. Startup validates HTTP limits and retry policy
+    before opening the FastMCP stdio transport. The function blocks until
+    the client disconnects.
+    """
     _upstream.validate_retry_policy()
     _http._max_response_bytes()
     _http._body_timeout_seconds()

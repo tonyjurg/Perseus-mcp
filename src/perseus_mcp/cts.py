@@ -36,7 +36,13 @@ CTS_BASE = "https://www.perseus.tufts.edu/hopper/CTS"
 async def _cts_request(
     request: str, urn: str | None = None, **extra_params: Any
 ) -> str:
-    """Fetch a CTS operation with optional URN and parameters, validating its envelope."""
+    """Fetch a CTS operation with optional URN and parameters, validating its envelope.
+
+    The request argument is a CTS operation name such as GetPassage.
+    GetCapabilities can omit urn; the other operations require a validated
+    CTS URN. Additional query parameters are forwarded as supplied and the
+    return value is the validated XML response.
+    """
     if urn is None and request != "GetCapabilities":
         raise ValueError("urn is required for this CTS request")
     params: dict[str, Any] = {"request": request, **extra_params}
@@ -50,7 +56,12 @@ async def _cts_request(
 
 
 async def _get_capabilities_cached(refresh: bool = False) -> str:
-    """Return validated CTS inventory XML, optionally bypassing existing caches."""
+    """Return validated CTS inventory XML, optionally bypassing existing caches.
+
+    Uses the capabilities namespace and CTS base URL as part of the cache
+    key. Set refresh to bypass existing memory and disk entries; the
+    returned text is validated inventory XML.
+    """
     return await _cache._cached_text(
         "capabilities",
         {"request": "GetCapabilities", "base": CTS_BASE},
@@ -63,7 +74,12 @@ async def _get_capabilities_cached(refresh: bool = False) -> str:
 async def _get_valid_references_cached(
     urn: str, level: int | None = None, refresh: bool = False
 ) -> str:
-    """Return validated reference XML for a URN and optional citation level."""
+    """Return validated reference XML for a URN and optional citation level.
+
+    The cache key includes the CTS base, request type, URN and optional
+    citation level. The return value is the complete GetValidReff XML;
+    paging is performed after parsing by _valid_references_json.
+    """
     validate_urn(urn)
     params: dict[str, Any] = {}
     if level is not None:
@@ -78,7 +94,13 @@ async def _get_valid_references_cached(
 
 
 def _passage_plaintext_from_xml(passage_xml: str) -> str:
-    """Extract readable text blocks from CTS/TEI XML without duplicating nested blocks."""
+    """Extract readable text blocks from CTS/TEI XML without duplicating nested blocks.
+
+    The parser selects TEI verse, paragraph or anonymous block elements
+    first, then quote or segment elements and finally a text/body/div
+    fallback. Whitespace is collapsed within each selected block, and blocks
+    are joined by newlines.
+    """
     root = _safe_xml_fromstring(passage_xml)
 
     def outermost_texts(names: set[str]) -> list[str]:
@@ -118,7 +140,12 @@ def _passage_plaintext_from_xml(passage_xml: str) -> str:
 
 
 def _is_xml_response(response_text: str, expected_root: str) -> bool:
-    """Return whether safe XML parsing finds the expected local root name."""
+    """Return whether safe XML parsing finds the expected local root name.
+
+    The input is treated as untrusted XML. A parser error or unsafe XML
+    returns False, as does a different local root name; namespace prefixes
+    and letter case are ignored.
+    """
     try:
         root = _safe_xml_fromstring(response_text)
     except (ET.ParseError, DefusedXmlException):
@@ -127,7 +154,11 @@ def _is_xml_response(response_text: str, expected_root: str) -> bool:
 
 
 def _reference_urns_from_xml(references_xml: str) -> list[str]:
-    """Extract nonempty reference URNs in document order, ignoring namespaces."""
+    """Extract nonempty reference URNs in document order, ignoring namespaces.
+
+    Reads every nonempty urn element from validated GetValidReff XML,
+    preserving the upstream ordering used by navigation helpers.
+    """
     root = _safe_xml_fromstring(references_xml)
     return [
         _common._element_text(element)
@@ -144,7 +175,12 @@ def _valid_references_json(
     limit: int = 100,
     offset: int = 0,
 ) -> str:
-    """Serialize a validated page of reference URNs with counts and pagination metadata."""
+    """Serialize a validated page of reference URNs with counts and pagination metadata.
+
+    The limit and offset are validated before slicing the ordered list. The
+    result includes the requested URN and level plus total_count,
+    returned_count and has_more so clients can continue paging.
+    """
     limit = _common._bounded_list_limit(limit)
     offset = _common._non_negative_int(offset, "offset")
     references = _reference_urns_from_xml(references_xml)
@@ -166,7 +202,12 @@ def _valid_references_json(
 
 
 def _prev_next_xml(urn: str, reference_urns: list[str]) -> str:
-    """Build navigation XML from ordered references, reporting an absent URN as an error."""
+    """Build navigation XML from ordered references, reporting an absent URN as an error.
+
+    Uses the exact position of urn in reference_urns. Only existing
+    neighbors are emitted as previous or next elements. An unknown reference
+    is represented by an error element in the XML reply.
+    """
     root = ET.Element("GetPrevNextUrn")
     request = ET.SubElement(root, "request")
     ET.SubElement(request, "requestName").text = "GetPrevNextUrn"
@@ -189,7 +230,11 @@ def _prev_next_xml(urn: str, reference_urns: list[str]) -> str:
 
 
 def _first_urn_xml(urn: str, reference_urns: list[str]) -> str:
-    """Build first-reference XML, reporting an empty reference list as an error."""
+    """Build first-reference XML, reporting an empty reference list as an error.
+
+    Builds a GetFirstUrn response containing the first ordered reference; if
+    no references exist, the reply includes an error element instead.
+    """
     root = ET.Element("GetFirstUrn")
     request = ET.SubElement(root, "request")
     ET.SubElement(request, "requestName").text = "GetFirstUrn"

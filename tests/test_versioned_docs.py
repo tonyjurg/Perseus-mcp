@@ -127,3 +127,24 @@ def test_rendered_selector_must_exist_and_target_built_pages(tmp_path):
         docs.verify_selector(page, entries, current)
     (tagged / "index.html").write_text("tagged", encoding="utf-8")
     docs.verify_selector(page, entries, current)
+
+
+def test_current_tool_reference_requires_every_public_tool(tmp_path):
+    """The docs build fails if a public tool is absent from its family page."""
+    tools = tmp_path / "src/perseus_mcp/tools"
+    tools.mkdir(parents=True)
+    (tools / "example.py").write_text(
+        "async def public_tool(): ...\nasync def _helper(): ...\n",
+        encoding="utf-8",
+    )
+    output = tmp_path / "api"
+    output.mkdir()
+    page = output / "tools_example.html"
+    page.write_text("<h1>Tools</h1>", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="perseus_mcp.tools.example.public_tool"):
+        docs.verify_current_tools(tmp_path, output)
+    page.write_text(
+        '<dt id="perseus_mcp.tools.example.public_tool">Public tool</dt>',
+        encoding="utf-8",
+    )
+    docs.verify_current_tools(tmp_path, output)

@@ -27,33 +27,66 @@ __all__ = [
 
 @_app._upstream_tool
 async def get_passage(urn: str) -> str:
-    """Get the text of a specific passage using a CTS URN.
+    """Retrieve CTS XML for a specific passage or citation range.
 
-    Examples:
-    - urn:cts:greekLit:tlg0012.tlg001:1.1-1.10
-    - urn:cts:greekLit:tlg0012.tlg001.perseus-grc1:1.1
+    Use this when preserving TEI markup, citation metadata, and the original
+    upstream representation matters. For reading without markup, use
+    get_passage_plaintext.
+
+    Args:
+        urn: CTS URN with a passage reference, for example
+            "urn:cts:greekLit:tlg0012.tlg001.perseus-grc1:1.1".
+            A range such as "1.1-1.10" is also accepted.
+
+    Returns:
+        The validated GetPassage XML response as a string.
     """
     return await _cts._cts_request("GetPassage", urn=urn)
 
 
 @_app._upstream_tool
 async def get_passage_plus(urn: str) -> str:
-    """Get passage text plus surrounding metadata/context for a CTS URN."""
+    """Retrieve passage XML with additional context from CTS GetPassagePlus.
+
+    Args:
+        urn: CTS URN identifying the desired passage or citation range.
+
+    Returns:
+        Validated XML containing the passage and the additional metadata
+        provided by the upstream CTS service. The exact context depends on
+        that service.
+    """
     return await _cts._cts_request("GetPassagePlus", urn=urn)
 
 
 @_app._upstream_tool
 async def get_passage_plaintext(urn: str) -> str:
-    """Get a passage as plain readable text instead of raw CTS XML."""
+    """Retrieve a CTS passage and extract its readable text.
+
+    The TEI extraction preserves block order, normalizes whitespace and joins
+    verse lines or paragraphs with newlines. Use get_passage to retain markup.
+
+    Args:
+        urn: CTS passage or range URN.
+
+    Returns:
+        A Unicode string containing the extracted passage text.
+    """
     passage_xml = await _cts._cts_request("GetPassage", urn=urn)
     return _cts._passage_plaintext_from_xml(passage_xml)
 
 
 @_app._upstream_tool(read_only=False)
 async def get_valid_references(urn: str, level: int | None = None) -> str:
-    """Get valid citations/references for a work, useful for navigation.
+    """Discover the citation references advertised for a CTS work or edition.
 
-    Optionally pass a citation `level` to constrain returned references.
+    Args:
+        urn: Work or edition URN, preferably selected from the catalogue.
+        level: Optional citation depth, interpreted by CTS.
+
+    Returns:
+        Validated GetValidReff XML. Results may be served from the metadata
+        cache. Use get_valid_references_json for a smaller paginated response.
     """
     return await _cts._get_valid_references_cached(urn, level)
 
@@ -62,9 +95,18 @@ async def get_valid_references(urn: str, level: int | None = None) -> str:
 async def get_valid_references_json(
     urn: str, level: int | None = None, limit: int = 100, offset: int = 0
 ) -> str:
-    """Get valid citation references as paged JSON instead of raw CTS XML.
+    """Return a page of valid citation URNs as JSON.
 
-    `limit` must be between 1 and 500.
+    Args:
+        urn: CTS work or edition URN.
+        level: Optional citation depth passed to CTS.
+        limit: Maximum references in the page, between 1 and 500.
+        offset: Zero-based position in the ordered reference list.
+
+    Returns:
+        JSON string with urn, level, total_count, offset, limit,
+        returned_count, has_more and references. When has_more is true,
+        advance the offset by returned_count to request the next page.
     """
     references_xml = await _cts._get_valid_references_cached(urn, level)
     return _cts._valid_references_json(references_xml, urn, level, limit, offset)
@@ -72,7 +114,16 @@ async def get_valid_references_json(
 
 @_app._upstream_tool(read_only=False)
 async def count_valid_references(urn: str, level: int | None = None) -> str:
-    """Count valid citation references without returning the full reference list."""
+    """Count the valid citation references for a work or edition.
+
+    Args:
+        urn: CTS work or edition URN.
+        level: Optional citation depth passed to CTS.
+
+    Returns:
+        JSON string with urn, level and total_count. The underlying reference
+        list is fetched or read from the metadata cache before counting.
+    """
     references_xml = await _cts._get_valid_references_cached(urn, level)
     references = _cts._reference_urns_from_xml(references_xml)
     return json.dumps(
@@ -84,13 +135,30 @@ async def count_valid_references(urn: str, level: int | None = None) -> str:
 
 @_app._upstream_tool(read_only=False)
 async def get_capabilities() -> str:
-    """Get the list of available texts and editions from Perseus CTS."""
+    """Retrieve the Perseus CTS catalogue of available texts.
+
+    Returns:
+        Validated GetCapabilities XML describing textgroups, works, editions
+        and translations. The metadata cache can avoid repeated large
+        downloads. Use list_text_groups or get_author_resources for filtered
+        JSON when the complete XML inventory is unnecessary.
+    """
     return await _cts._get_capabilities_cached()
 
 
 @_app._upstream_tool(read_only=False)
 async def get_label(urn: str) -> str:
-    """Get label XML, falling back to GetPassage request metadata when needed."""
+    """Retrieve the human-readable label metadata for a CTS URN.
+
+    Args:
+        urn: Work, edition or passage URN.
+
+    Returns:
+        GetLabel XML. If CTS returns an operation error or invalid payload,
+        the tool attempts to reconstruct label fields from GetPassage request
+        metadata, using the first advertised reference for a work or edition.
+        The reconstructed reply identifies its source.
+    """
     try:
         return await _cts._cts_request("GetLabel", urn=urn)
     except _upstream.UpstreamFailure as exc:
@@ -139,7 +207,16 @@ async def get_label(urn: str) -> str:
 
 @_app._upstream_tool(read_only=False)
 async def get_first_urn(urn: str) -> str:
-    """Get the first available reference URN for a work/edition URN."""
+    """Find the first citation reference advertised for a work or edition.
+
+    Args:
+        urn: CTS work or edition URN.
+
+    Returns:
+        GetFirstUrn XML from CTS, or equivalent XML constructed from the
+        ordered GetValidReff list if the direct operation is unusable.
+        The fallback contains an error element if no references exist.
+    """
     try:
         response = await _cts._cts_request("GetFirstUrn", urn=urn)
     except _upstream.UpstreamFailure as exc:
@@ -155,7 +232,17 @@ async def get_first_urn(urn: str) -> str:
 
 @_app._upstream_tool(read_only=False)
 async def get_prev_next_urn(urn: str) -> str:
-    """Get previous and next URNs for a passage URN."""
+    """Find the adjacent citation references for a CTS passage.
+
+    Args:
+        urn: A passage URN from the chosen edition.
+
+    Returns:
+        GetPrevNextUrn XML. When the direct CTS operation is unusable, the
+        tool finds the passage in the ordered valid references for the parent
+        work or edition. A missing neighbor at either boundary is omitted,
+        and an unknown passage produces an error element in fallback XML.
+    """
     try:
         response = await _cts._cts_request("GetPrevNextUrn", urn=urn)
     except _upstream.UpstreamFailure as exc:

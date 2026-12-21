@@ -33,23 +33,32 @@ async def search_perseus(
     work: str | None = None,
     result_format: str = "instances",
 ) -> str:
-    """Search Perseus texts via Scaife API.
+    """Search the Scaife library for Greek or Latin words and phrases.
 
-    For Greek searches, `query` may be Unicode Greek or Beta Code.  The default
-    `query_format="auto"` detects explicit Beta Code marks such as `=`, `/`,
-    `(`, `)`, and `*`, and also accepts short unaccented Beta Code queries such
-    as `logos`.  Set `query_format="betacode"` to force conversion or
-    `query_format="unicode"` to preserve ASCII text in Greek searches.
-    The `language` value determines whether Greek query normalization is applied;
-    it is not sent to Scaife as a corpus language filter.
-    Optional `author` resolves a CTS author/textgroup name or URN, then locally
-    filters the current Scaife result page to matching CTS URN prefixes.
-    `search_kind` may be "form" or "lemma". Set `preserve_operators=True` for
-    Scaife operator queries such as quoted phrases, `-`, `|`, `*`, or `~`.
-    Optional `page_num`, `text_group`, `work`, and `result_format` are passed
-    to Scaife's library search endpoint. When `author` resolves to exactly one
-    CTS textgroup and no explicit `text_group` or `work` is supplied, the
-    author scope is sent to Scaife as a server-side `text_group` filter.
+    Greek queries may be Unicode or Beta Code, for example "μῆνιν" or
+    "mh=nin". Search requests and corpus availability depend on Scaife.
+
+    Args:
+        query: Nonempty word, lemma or Scaife search expression.
+        language: Greek or Latin alias controlling query normalization.
+            This setting does not restrict Scaife's corpus by language.
+        query_format: "auto", "betacode" or "unicode". Auto detects explicit
+            Beta Code marks and short unaccented Beta Code-like queries.
+        author: Optional author name or textgroup URN. A unique author is
+            sent as a textgroup filter when no explicit scope is given.
+            Otherwise the current result page is filtered locally by URN.
+        search_kind: "form" for surface forms or "lemma" for lemmata.
+        preserve_operators: Keep query operators such as quotes, hyphens,
+            pipes and wildcards instead of interpreting them as Beta Code.
+        page_num: One-based Scaife result-page number.
+        text_group: Optional CTS textgroup URN for server-side scoping.
+        work: Optional CTS work URN for server-side scoping.
+        result_format: "instances" or "passages", passed to Scaife.
+
+    Returns:
+        JSON string containing Scaife search results and pagination data.
+        Author-filtered output may include local scope and count metadata;
+        local filtering covers only the requested upstream page.
     """
     normalized_search_kind = _common._normalize_search_kind(search_kind)
     normalized_query = _greek._normalize_query_for_search(
@@ -118,9 +127,21 @@ async def search_within_text(
     size: int = 10,
     offset: int = 0,
 ) -> str:
-    """Search within a single Scaife text/edition URN.
+    """Search a specific Scaife text or edition for occurrences of a query.
 
-    `size` must be between 1 and 500.
+    Args:
+        query: Nonempty search expression.
+        text_urn: CTS edition URN advertised by Scaife.
+        language: Greek or Latin alias controlling query normalization.
+        query_format: "auto", "betacode" or "unicode".
+        search_kind: "form" or "lemma".
+        preserve_operators: Preserve Scaife operator syntax.
+        size: Maximum hits requested, from 1 to 500.
+        offset: Zero-based offset for reader-search pagination.
+
+    Returns:
+        Validated Scaife reader-search JSON for the specified text. Retrieve
+        the passages by their returned URNs to inspect the surrounding text.
     """
     normalized_query = _greek._normalize_query_for_search(
         query, language, query_format, preserve_operators
@@ -150,7 +171,21 @@ async def get_passage_highlights(
     search_kind: str = "form",
     preserve_operators: bool = False,
 ) -> str:
-    """Get Scaife token highlight positions for a query within one passage."""
+    """Request Scaife's token highlights within one cited passage.
+
+    Args:
+        query: Nonempty search expression.
+        passage_urn: CTS passage URN for a Scaife edition.
+        language: Greek or Latin alias controlling query normalization.
+        query_format: "auto", "betacode" or "unicode".
+        search_kind: "form" or "lemma".
+        preserve_operators: Preserve Scaife operator syntax.
+
+    Returns:
+        Validated reader-search JSON with the highlights field requested.
+        Highlight positions refer to the upstream tokenization and are useful
+        for locating hits in a passage.
+    """
     normalized_query = _greek._normalize_query_for_search(
         query, language, query_format, preserve_operators
     )

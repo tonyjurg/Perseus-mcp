@@ -16,7 +16,15 @@ __all__ = [
 
 @_app._upstream_tool
 async def get_scaife_library_metadata(urn: str) -> str:
-    """Get Scaife JSON metadata for a textgroup, work, edition, or translation URN."""
+    """Retrieve Scaife catalogue metadata for an identified resource.
+
+    Args:
+        urn: CTS textgroup, work, edition or translation URN.
+
+    Returns:
+        Validated Scaife metadata JSON. Use it to inspect the resource
+        represented by a URN and discover edition-specific details.
+    """
     return await _http._get(
         _scaife._scaife_library_url(urn),
         validator=_upstream.validate_metadata,
@@ -25,7 +33,16 @@ async def get_scaife_library_metadata(urn: str) -> str:
 
 @_app._upstream_tool
 async def get_scaife_passage_json(urn: str) -> str:
-    """Get Scaife JSON passage metadata/content for a passage URN."""
+    """Retrieve passage metadata and formatted content from Scaife.
+
+    Args:
+        urn: CTS passage URN for a Scaife edition.
+
+    Returns:
+        Validated passage JSON containing text_html and other fields supplied
+        by Scaife. Useful when the caller needs formatted passage content
+        or upstream metadata in addition to the readable text.
+    """
     return await _http._get(
         _scaife._scaife_passage_json_url(urn),
         validator=_upstream.validate_passage_json,
@@ -34,7 +51,15 @@ async def get_scaife_passage_json(urn: str) -> str:
 
 @_app._upstream_tool
 async def get_scaife_passage_text(urn: str) -> str:
-    """Get Scaife plaintext for a passage URN."""
+    """Retrieve the plain-text representation of a Scaife passage.
+
+    Args:
+        urn: CTS passage URN for a Scaife edition.
+
+    Returns:
+        Validated plaintext as a Unicode string. The formatting comes from
+        Scaife, so it may differ from the locally extracted CTS plaintext.
+    """
     return await _http._get(
         _scaife._scaife_passage_text_url(urn),
         validator=_upstream.validate_text,

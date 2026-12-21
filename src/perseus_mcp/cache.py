@@ -59,7 +59,12 @@ class MetadataCacheWarning(UserWarning):
 
 
 def _cache_enabled() -> bool:
-    """Return whether the environment permits metadata caching."""
+    """Return whether the environment permits metadata caching.
+
+    The PERSEUS_MCP_DISABLE_CACHE environment variable disables caching when
+    set to 1, true, yes or on (case-insensitive). The server can continue
+    fetching upstream data with caching disabled.
+    """
     value = _common._normalize_space(
         os.environ.get("PERSEUS_MCP_DISABLE_CACHE")
     ).casefold()
@@ -67,7 +72,12 @@ def _cache_enabled() -> bool:
 
 
 def _cache_ttl_seconds() -> int:
-    """Read the cache lifetime in seconds; zero disables expiry, not caching."""
+    """Read the cache lifetime in seconds; zero disables expiry, not caching.
+
+    Defaults to 86400 seconds. The PERSEUS_MCP_CACHE_TTL_SECONDS value is
+    parsed as an integer, and a negative value is clamped to zero. Invalid
+    integers raise ValueError.
+    """
     value = _common._normalize_space(os.environ.get("PERSEUS_MCP_CACHE_TTL_SECONDS"))
     if not value:
         return DEFAULT_CACHE_TTL_SECONDS
@@ -79,7 +89,12 @@ def _cache_ttl_seconds() -> int:
 
 
 def _cache_dir() -> Path:
-    """Resolve an override or the platform's shared per-user metadata cache."""
+    """Resolve an override or the platform's shared per-user metadata cache.
+
+    PERSEUS_MCP_CACHE_DIR overrides the platform-specific cache directory. A
+    relative override resolves against the working directory. Without an
+    override, the default is a per-user absolute directory.
+    """
     configured = os.environ.get("PERSEUS_MCP_CACHE_DIR", "").strip()
     if configured:
         return Path(configured).expanduser().absolute()
@@ -90,7 +105,12 @@ def _cache_dir() -> Path:
 
 
 def _cache_key(parts: dict[str, Any]) -> str:
-    """Hash a canonical JSON representation of request parameters for a disk-safe key."""
+    """Hash a canonical JSON representation of request parameters for a disk-safe key.
+
+    Keys depend on the complete parameter mapping. Sorting the JSON keys
+    makes the SHA-256 digest independent of dictionary insertion order, and
+    the digest is suitable for a filename.
+    """
     payload = json.dumps(parts, sort_keys=True, ensure_ascii=True, default=str)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
@@ -101,7 +121,12 @@ def _cache_path(namespace: str, key: str, extension: str = "txt") -> Path:
 
 
 def _memory_cache_get(name: str) -> str | None:
-    """Return an unexpired, previously validated memory entry or None."""
+    """Return an unexpired, previously validated memory entry or None.
+
+    Looks up the namespace-qualified cache key and compares its insertion
+    time to the configured TTL. An expired value is removed and None is
+    returned, as for a cache miss.
+    """
     if not _cache_enabled():
         return None
     cached = _MEMORY_CACHE.get(name)
@@ -122,7 +147,12 @@ def _memory_cache_set(name: str, value: str) -> None:
 
 
 def _disk_cache_get(path: Path) -> str | None:
-    """Read unexpired UTF-8 text; return None on a miss or unreadable entry."""
+    """Read unexpired UTF-8 text; return None on a miss or unreadable entry.
+
+    Checks the modification time and reads UTF-8. Missing files, unreadable
+    content or concurrent removal are treated as misses. The caller must
+    validate untrusted disk contents before using them.
+    """
     if not _cache_enabled():
         return None
     try:
@@ -219,7 +249,12 @@ async def _cached_text(
 
 
 def _cache_status() -> str:
-    """Serialize cache configuration, entry counts, and disk usage as JSON."""
+    """Serialize cache configuration, entry counts, and disk usage as JSON.
+
+    Reports enabled, cache_dir, ttl_seconds, memory_entries, disk_files and
+    disk_bytes. Disk enumeration is restricted to known generated cache
+    entries.
+    """
     cache_dir = _cache_dir()
     sizes = []
     for directory, extension in _cache_namespaces(cache_dir):
@@ -320,7 +355,13 @@ def _cache_files(directory: Path, extension: str):
 
 
 def _clear_cache() -> str:
-    """Clear generated metadata entries without recursively deleting user directories."""
+    """Clear generated metadata entries without recursively deleting user directories.
+
+    Clears process memory and removes generated hash-named cache files in
+    recognized namespaces, skipping links and unrelated files. The JSON
+    result reports memory_entries, disk_cache_removed and
+    disk_files_removed.
+    """
     _MEMORY_CACHE.clear()
     cache_dir = _cache_dir()
     existed = cache_dir.exists()

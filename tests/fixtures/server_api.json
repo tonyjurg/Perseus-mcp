@@ -1,18 +1,19 @@
 {
   "get_passage": {
     "schema": {
-      "description": "Get the text of a specific passage using a CTS URN.\n\nExamples:\n- urn:cts:greekLit:tlg0012.tlg001:1.1-1.10\n- urn:cts:greekLit:tlg0012.tlg001.perseus-grc1:1.1",
+      "description": "Retrieve CTS XML for a specific passage or citation range.\n\nUse this when preserving TEI markup, citation metadata, and the original\nupstream representation matters. For reading without markup, use\nget_passage_plaintext.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "CTS URN with a passage reference, for example\n\"urn:cts:greekLit:tlg0012.tlg001.perseus-grc1:1.1\".\nA range such as \"1.1-1.10\" is also accepted."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -31,18 +32,19 @@
   },
   "get_passage_plus": {
     "schema": {
-      "description": "Get passage text plus surrounding metadata/context for a CTS URN.",
+      "description": "Retrieve passage XML with additional context from CTS GetPassagePlus.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "CTS URN identifying the desired passage or citation range."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -61,18 +63,19 @@
   },
   "get_passage_plaintext": {
     "schema": {
-      "description": "Get a passage as plain readable text instead of raw CTS XML.",
+      "description": "Retrieve a CTS passage and extract its readable text.\n\nThe TEI extraction preserves block order, normalizes whitespace and joins\nverse lines or paragraphs with newlines. Use get_passage to retain markup.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "CTS passage or range URN."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -91,12 +94,14 @@
   },
   "get_valid_references": {
     "schema": {
-      "description": "Get valid citations/references for a work, useful for navigation.\n\nOptionally pass a citation `level` to constrain returned references.",
+      "description": "Discover the citation references advertised for a CTS work or edition.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "Work or edition URN, preferably selected from the catalogue."
           },
           "level": {
             "anyOf": [
@@ -107,13 +112,13 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Optional citation depth, interpreted by CTS."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -132,12 +137,14 @@
   },
   "get_valid_references_json": {
     "schema": {
-      "description": "Get valid citation references as paged JSON instead of raw CTS XML.\n\n`limit` must be between 1 and 500.",
+      "description": "Return a page of valid citation URNs as JSON.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "CTS work or edition URN."
           },
           "level": {
             "anyOf": [
@@ -148,21 +155,23 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Optional citation depth passed to CTS."
           },
           "limit": {
             "default": 100,
-            "type": "integer"
+            "type": "integer",
+            "description": "Maximum references in the page, between 1 and 500."
           },
           "offset": {
             "default": 0,
-            "type": "integer"
+            "type": "integer",
+            "description": "Zero-based position in the ordered reference list."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -181,12 +190,14 @@
   },
   "count_valid_references": {
     "schema": {
-      "description": "Count valid citation references without returning the full reference list.",
+      "description": "Count the valid citation references for a work or edition.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "CTS work or edition URN."
           },
           "level": {
             "anyOf": [
@@ -197,13 +208,13 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Optional citation depth passed to CTS."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -222,11 +233,11 @@
   },
   "get_capabilities": {
     "schema": {
-      "description": "Get the list of available texts and editions from Perseus CTS.",
+      "description": "Retrieve the Perseus CTS catalogue of available texts.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
-        "properties": {},
-        "type": "object"
+        "properties": {}
       },
       "outputSchema": {
         "properties": {
@@ -245,11 +256,11 @@
   },
   "get_cache_status": {
     "schema": {
-      "description": "Get local metadata cache status.",
+      "description": "Inspect the local metadata cache without contacting upstream services.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
-        "properties": {},
-        "type": "object"
+        "properties": {}
       },
       "outputSchema": {
         "properties": {
@@ -268,11 +279,11 @@
   },
   "refresh_metadata_cache": {
     "schema": {
-      "description": "Refresh cached CTS and Scaife library metadata.",
+      "description": "Refresh the CTS inventory and Scaife library catalogue concurrently.\n\nThis operation bypasses existing metadata entries and replaces successful\ncache entries with freshly validated responses.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
-        "properties": {},
-        "type": "object"
+        "properties": {}
       },
       "outputSchema": {
         "properties": {
@@ -291,11 +302,11 @@
   },
   "clear_metadata_cache": {
     "schema": {
-      "description": "Clear local metadata cache files and in-memory cache entries.",
+      "description": "Remove local cached metadata and in-memory entries.\n\nThis destructive local operation targets generated files in the known\ncache namespaces. Subsequent metadata requests may need to fetch them\nagain from Perseus or Scaife.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
-        "properties": {},
-        "type": "object"
+        "properties": {}
       },
       "outputSchema": {
         "properties": {
@@ -314,8 +325,9 @@
   },
   "list_text_groups": {
     "schema": {
-      "description": "List authors/textgroups and their works from CTS capabilities.\n\nOptional `language` accepts values such as \"greek\", \"grc\", \"latin\", or\n\"lat\". Optional `query` matches author names, textgroup URNs, or work\ntitles. `limit` must be between 1 and 500. Use `offset` with `has_more`\nto page through matching textgroups.",
+      "description": "Browse CTS textgroups (authors or collections) and their matching works.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "language": {
@@ -327,7 +339,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Optional original work language, such as \"greek\", \"grc\",\n\"latin\" or \"lat\"."
           },
           "query": {
             "anyOf": [
@@ -338,18 +351,20 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Optional case-insensitive match against author names, URNs\nor work titles."
           },
           "limit": {
             "default": 100,
-            "type": "integer"
+            "type": "integer",
+            "description": "Number of textgroups to return, from 1 to 500."
           },
           "offset": {
             "default": 0,
-            "type": "integer"
+            "type": "integer",
+            "description": "Zero-based offset into the filtered textgroup list."
           }
-        },
-        "type": "object"
+        }
       },
       "outputSchema": {
         "properties": {
@@ -368,12 +383,14 @@
   },
   "get_author_resources": {
     "schema": {
-      "description": "List CTS works/editions/translations for an author name or textgroup URN.\n\nExamples:\n- author: \"Homer\"\n- author: \"tlg0012\"\n- author: \"urn:cts:greekLit:tlg0012\"",
+      "description": "Discover the available CTS works and resources for an author.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "author": {
-            "type": "string"
+            "type": "string",
+            "description": "Author name, textgroup identifier such as \"tlg0012\", or\nfull CTS textgroup URN."
           },
           "language": {
             "anyOf": [
@@ -384,13 +401,13 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Optional original work language filter, such as \"latin\"."
           }
         },
         "required": [
           "author"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -409,12 +426,14 @@
   },
   "find_author_names": {
     "schema": {
-      "description": "Find author/textgroup names by partial name match across Perseus catalogs.\n\nThis merges the legacy CTS capabilities inventory with Scaife's library\ncatalog, then matches author/textgroup name fields only, not work titles.\nA result can therefore be found when either upstream inventory contains it.\n`limit` must be between 1 and 500. Use `offset` with `has_more` to page\nthrough all matching authors.\nExamples:\n- query: \"Hom\"\n- query: \"Plut\"",
+      "description": "Find author names by partial match across the CTS and Scaife catalogues.\n\nMatches author/textgroup names, merges duplicates by URN, and ranks the\nresults. Either inventory may supply a match when the other is unavailable.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "query": {
-            "type": "string"
+            "type": "string",
+            "description": "Nonempty author name fragment, for example \"Hom\" or \"Plut\"."
           },
           "language": {
             "anyOf": [
@@ -425,21 +444,23 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Optional original work language filter."
           },
           "limit": {
             "default": 100,
-            "type": "integer"
+            "type": "integer",
+            "description": "Number of matches per page, from 1 to 500."
           },
           "offset": {
             "default": 0,
-            "type": "integer"
+            "type": "integer",
+            "description": "Zero-based offset into the ranked results."
           }
         },
         "required": [
           "query"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -458,12 +479,14 @@
   },
   "get_work_resources": {
     "schema": {
-      "description": "List editions/translations/resources for a matching work URN or title.\n\nOptional `language` accepts values such as \"greek\", \"grc\", \"latin\", or\n\"lat\" and filters by the original work language.\n\nExamples:\n- urn_or_title: \"urn:cts:greekLit:tlg0012.tlg001\"\n- urn_or_title: \"Iliad\"",
+      "description": "Find CTS works and their editions or translations by URN or title.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn_or_title": {
-            "type": "string"
+            "type": "string",
+            "description": "Work URN or title fragment, for example \"Iliad\" or\n\"urn:cts:greekLit:tlg0012.tlg001\"."
           },
           "language": {
             "anyOf": [
@@ -474,13 +497,13 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Optional original work language filter, such as \"greek\"."
           }
         },
         "required": [
           "urn_or_title"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -499,18 +522,19 @@
   },
   "get_label": {
     "schema": {
-      "description": "Get label XML, falling back to GetPassage request metadata when needed.",
+      "description": "Retrieve the human-readable label metadata for a CTS URN.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "Work, edition or passage URN."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -529,18 +553,19 @@
   },
   "get_first_urn": {
     "schema": {
-      "description": "Get the first available reference URN for a work/edition URN.",
+      "description": "Find the first citation reference advertised for a work or edition.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "CTS work or edition URN."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -559,18 +584,19 @@
   },
   "get_prev_next_urn": {
     "schema": {
-      "description": "Get previous and next URNs for a passage URN.",
+      "description": "Find the adjacent citation references for a CTS passage.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "A passage URN from the chosen edition."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -589,20 +615,24 @@
   },
   "search_perseus": {
     "schema": {
-      "description": "Search Perseus texts via Scaife API.\n\nFor Greek searches, `query` may be Unicode Greek or Beta Code.  The default\n`query_format=\"auto\"` detects explicit Beta Code marks such as `=`, `/`,\n`(`, `)`, and `*`, and also accepts short unaccented Beta Code queries such\nas `logos`.  Set `query_format=\"betacode\"` to force conversion or\n`query_format=\"unicode\"` to preserve ASCII text in Greek searches.\nThe `language` value determines whether Greek query normalization is applied;\nit is not sent to Scaife as a corpus language filter.\nOptional `author` resolves a CTS author/textgroup name or URN, then locally\nfilters the current Scaife result page to matching CTS URN prefixes.\n`search_kind` may be \"form\" or \"lemma\". Set `preserve_operators=True` for\nScaife operator queries such as quoted phrases, `-`, `|`, `*`, or `~`.\nOptional `page_num`, `text_group`, `work`, and `result_format` are passed\nto Scaife's library search endpoint. When `author` resolves to exactly one\nCTS textgroup and no explicit `text_group` or `work` is supplied, the\nauthor scope is sent to Scaife as a server-side `text_group` filter.",
+      "description": "Search the Scaife library for Greek or Latin words and phrases.\n\nGreek queries may be Unicode or Beta Code, for example \"μῆνιν\" or\n\"mh=nin\". Search requests and corpus availability depend on Scaife.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "query": {
-            "type": "string"
+            "type": "string",
+            "description": "Nonempty word, lemma or Scaife search expression."
           },
           "language": {
             "default": "greek",
-            "type": "string"
+            "type": "string",
+            "description": "Greek or Latin alias controlling query normalization.\nThis setting does not restrict Scaife's corpus by language."
           },
           "query_format": {
             "default": "auto",
-            "type": "string"
+            "type": "string",
+            "description": "\"auto\", \"betacode\" or \"unicode\". Auto detects explicit\nBeta Code marks and short unaccented Beta Code-like queries."
           },
           "author": {
             "anyOf": [
@@ -613,19 +643,23 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Optional author name or textgroup URN. A unique author is\nsent as a textgroup filter when no explicit scope is given.\nOtherwise the current result page is filtered locally by URN."
           },
           "search_kind": {
             "default": "form",
-            "type": "string"
+            "type": "string",
+            "description": "\"form\" for surface forms or \"lemma\" for lemmata."
           },
           "preserve_operators": {
             "default": false,
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Keep query operators such as quotes, hyphens,\npipes and wildcards instead of interpreting them as Beta Code."
           },
           "page_num": {
             "default": 1,
-            "type": "integer"
+            "type": "integer",
+            "description": "One-based Scaife result-page number."
           },
           "text_group": {
             "anyOf": [
@@ -636,7 +670,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Optional CTS textgroup URN for server-side scoping."
           },
           "work": {
             "anyOf": [
@@ -647,17 +682,18 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "description": "Optional CTS work URN for server-side scoping."
           },
           "result_format": {
             "default": "instances",
-            "type": "string"
+            "type": "string",
+            "description": "\"instances\" or \"passages\", passed to Scaife."
           }
         },
         "required": [
           "query"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -676,46 +712,54 @@
   },
   "search_within_text": {
     "schema": {
-      "description": "Search within a single Scaife text/edition URN.\n\n`size` must be between 1 and 500.",
+      "description": "Search a specific Scaife text or edition for occurrences of a query.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "query": {
-            "type": "string"
+            "type": "string",
+            "description": "Nonempty search expression."
           },
           "text_urn": {
-            "type": "string"
+            "type": "string",
+            "description": "CTS edition URN advertised by Scaife."
           },
           "language": {
             "default": "greek",
-            "type": "string"
+            "type": "string",
+            "description": "Greek or Latin alias controlling query normalization."
           },
           "query_format": {
             "default": "auto",
-            "type": "string"
+            "type": "string",
+            "description": "\"auto\", \"betacode\" or \"unicode\"."
           },
           "search_kind": {
             "default": "form",
-            "type": "string"
+            "type": "string",
+            "description": "\"form\" or \"lemma\"."
           },
           "preserve_operators": {
             "default": false,
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Preserve Scaife operator syntax."
           },
           "size": {
             "default": 10,
-            "type": "integer"
+            "type": "integer",
+            "description": "Maximum hits requested, from 1 to 500."
           },
           "offset": {
             "default": 0,
-            "type": "integer"
+            "type": "integer",
+            "description": "Zero-based offset for reader-search pagination."
           }
         },
         "required": [
           "query",
           "text_urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -734,38 +778,44 @@
   },
   "get_passage_highlights": {
     "schema": {
-      "description": "Get Scaife token highlight positions for a query within one passage.",
+      "description": "Request Scaife's token highlights within one cited passage.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "query": {
-            "type": "string"
+            "type": "string",
+            "description": "Nonempty search expression."
           },
           "passage_urn": {
-            "type": "string"
+            "type": "string",
+            "description": "CTS passage URN for a Scaife edition."
           },
           "language": {
             "default": "greek",
-            "type": "string"
+            "type": "string",
+            "description": "Greek or Latin alias controlling query normalization."
           },
           "query_format": {
             "default": "auto",
-            "type": "string"
+            "type": "string",
+            "description": "\"auto\", \"betacode\" or \"unicode\"."
           },
           "search_kind": {
             "default": "form",
-            "type": "string"
+            "type": "string",
+            "description": "\"form\" or \"lemma\"."
           },
           "preserve_operators": {
             "default": false,
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Preserve Scaife operator syntax."
           }
         },
         "required": [
           "query",
           "passage_urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -784,18 +834,19 @@
   },
   "get_scaife_library_metadata": {
     "schema": {
-      "description": "Get Scaife JSON metadata for a textgroup, work, edition, or translation URN.",
+      "description": "Retrieve Scaife catalogue metadata for an identified resource.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "CTS textgroup, work, edition or translation URN."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -814,18 +865,19 @@
   },
   "get_scaife_passage_json": {
     "schema": {
-      "description": "Get Scaife JSON passage metadata/content for a passage URN.",
+      "description": "Retrieve passage metadata and formatted content from Scaife.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "CTS passage URN for a Scaife edition."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -844,18 +896,19 @@
   },
   "get_scaife_passage_text": {
     "schema": {
-      "description": "Get Scaife plaintext for a passage URN.",
+      "description": "Retrieve the plain-text representation of a Scaife passage.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "urn": {
-            "type": "string"
+            "type": "string",
+            "description": "CTS passage URN for a Scaife edition."
           }
         },
         "required": [
           "urn"
-        ],
-        "type": "object"
+        ]
       },
       "outputSchema": {
         "properties": {
@@ -874,16 +927,17 @@
   },
   "probe_endpoints": {
     "schema": {
-      "description": "Check whether the Perseus CTS and Scaife endpoints are reachable and usable.\n\nSends one small live request each to Perseus CTS and to Scaife library,\npassage, and search, bypassing the metadata cache. In the JSON result,\n`reachable` means the server answered and `ok` means it also returned a\nvalid payload. `reachable` is null when no request was sent because of a\nrate-limit cooldown. `timeout_seconds` applies to each probe (1-60).",
+      "description": "Check whether the four Perseus CTS and Scaife endpoints are usable.\n\nThe CTS, Scaife library, passage and search probes run concurrently\nusing small known requests and bypass the metadata cache.",
       "inputSchema": {
+        "type": "object",
         "additionalProperties": false,
         "properties": {
           "timeout_seconds": {
             "default": 10.0,
-            "type": "number"
+            "type": "number",
+            "description": "Per-probe deadline in seconds, from 1 to 60."
           }
-        },
-        "type": "object"
+        }
       },
       "outputSchema": {
         "properties": {

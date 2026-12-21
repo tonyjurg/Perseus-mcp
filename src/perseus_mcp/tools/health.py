@@ -114,13 +114,19 @@ async def _probe(
 
 @_app._upstream_tool
 async def probe_endpoints(timeout_seconds: float = 10.0) -> str:
-    """Check whether the Perseus CTS and Scaife endpoints are reachable and usable.
+    """Check whether the four Perseus CTS and Scaife endpoints are usable.
 
-    Sends one small live request each to Perseus CTS and to Scaife library,
-    passage, and search, bypassing the metadata cache. In the JSON result,
-    `reachable` means the server answered and `ok` means it also returned a
-    valid payload. `reachable` is null when no request was sent because of a
-    rate-limit cooldown. `timeout_seconds` applies to each probe (1-60).
+    The CTS, Scaife library, passage and search probes run concurrently
+    using small known requests and bypass the metadata cache.
+
+    Args:
+        timeout_seconds: Per-probe deadline in seconds, from 1 to 60.
+
+    Returns:
+        JSON with checked_at, all_ok and endpoints. Each endpoint reports
+        reachable (whether it answered), ok (whether the payload was valid),
+        latency_ms, error, upstream_http_status and retry_after_seconds.
+        Reachable stays null if a rate-limit cooldown prevented a request.
     """
     if (
         not math.isfinite(timeout_seconds)

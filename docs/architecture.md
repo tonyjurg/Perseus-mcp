@@ -28,7 +28,7 @@ responses locally.
 modules: `http.py` (transport), `cache.py` (metadata storage), `cts.py` (CTS
 requests/XML), `scaife.py` (URLs and search filtering), `greek.py` (query
 normalization), and `discovery.py` (author/work inventories). MCP tools live in
-`tools/`, grouped by CTS, cache, discovery, search, and Scaife. `_app.py` owns the
+`tools/`, grouped by CTS, cache, discovery, search, Scaife, and health. `_app.py` owns the
 single FastMCP instance; `_common.py` contains shared normalization helpers.
 `upstream.py` continues to own payload validation and structured errors.
 
@@ -38,7 +38,7 @@ legacy attribute assignments so existing test patches share the actual client
 and cache state. Internal modules import their owners directly, without importing
 `server.py`.
 
-The [Sphinx API sources](https://github.com/tonyjurg/Perseus-mcp/tree/main/docs/api) document every implementation module
+The [API reference](../api/) and [MCP tool reference](../api/tools.html) document implementation modules
 and function. See [Contributing](../contributing/) for build instructions. The
 API documentation workflow builds HTML labelled with the package version and
 source commit, including release-tag builds.
@@ -350,7 +350,7 @@ To add a non-CTS endpoint:
 
 ## Operational Notes
 
-- Single-file implementation minimizes startup and maintenance overhead.
+- Focused implementation modules keep tool registration, transport, caching and parsing independently maintainable.
 - Async I/O is suitable for network-bound calls and concurrent tool usage.
 - Stable CTS metadata is cached locally in memory and on disk; passage,
   search, and Scaife reader calls still go to upstream services on demand.

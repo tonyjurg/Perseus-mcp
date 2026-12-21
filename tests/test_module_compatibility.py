@@ -15,8 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_tool_contract_matches_monolithic_server():
-    """Compare all 24 tool schemas and signatures with main before extraction."""
-    # Captured from 709555e before moving definitions. Only protocol fields
+    """Compare all 24 tool descriptions, schemas and signatures with the fixture."""
+    # Originally captured from 709555e before moving definitions. Updated
+    # descriptions track documented changes to the MCP surface. Only protocol fields
     # relevant to callers are retained, excluding FastMCP's incidental metadata.
     expected = json.loads(
         (ROOT / "tests/fixtures/server_api.json").read_text(encoding="utf-8")

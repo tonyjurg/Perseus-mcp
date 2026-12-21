@@ -106,7 +106,12 @@ async def aclose_http_client() -> None:
 
 
 def _max_response_bytes() -> int:
-    """Read the positive response-size limit in decoded bytes, raising ValueError if invalid."""
+    """Read the positive response-size limit in decoded bytes, raising ValueError if invalid.
+
+    Reads PERSEUS_MCP_MAX_RESPONSE_BYTES, defaulting to 16777216 (16 MiB).
+    The limit applies to decoded response bytes during streaming, and must
+    be a positive integer.
+    """
     value = os.environ.get("PERSEUS_MCP_MAX_RESPONSE_BYTES", "16777216")
     try:
         limit = int(value)
@@ -120,7 +125,12 @@ def _max_response_bytes() -> int:
 
 
 def _body_timeout_seconds() -> float:
-    """Read the positive finite total body deadline in seconds, defaulting to 60."""
+    """Read the positive finite total body deadline in seconds, defaulting to 60.
+
+    Reads PERSEUS_MCP_BODY_TIMEOUT_SECONDS. This is the separate total body
+    deadline across streamed chunks, in addition to the HTTPX operation
+    timeout.
+    """
     value = os.environ.get("PERSEUS_MCP_BODY_TIMEOUT_SECONDS", "60")
     try:
         timeout = float(value)
@@ -139,7 +149,12 @@ def _body_timeout_seconds() -> float:
 async def _stream_upstream(client, url, params, timeout):
     # HTTPX's automatic redirect handling buffers redirect bodies. Follow its
     # generated next_request explicitly so those bodies are closed unread too.
-    """Yield the final streaming response and close all bodies, including unread redirects."""
+    """Yield the final streaming response and close all bodies, including unread redirects.
+
+    This async context manager follows only redirects to the initial HTTPS
+    origin without embedded credentials. It closes redirect bodies unread
+    and bounds the redirect count using the HTTP client's limit.
+    """
     request = client.build_request("GET", url, params=params, timeout=timeout)
     origin = (request.url.scheme, request.url.host, request.url.port)
     for _ in range(client.max_redirects + 1):
@@ -169,7 +184,12 @@ async def _stream_upstream(client, url, params, timeout):
 
 
 def _check_upstream_cooldown(url: httpx.URL) -> None:
-    """Reject requests locally while a prior 429/503 Retry-After remains in effect."""
+    """Reject requests locally while a prior 429/503 Retry-After remains in effect.
+
+    Cooldowns are keyed by URL scheme, host and port and expire according to
+    a monotonic clock. An active cooldown raises UpstreamFailure with the
+    remaining retry delay before another network request is sent.
+    """
     origin = (url.scheme, url.host, url.port)
     cooldown = _UPSTREAM_COOLDOWNS.get(origin)
     if cooldown is None:

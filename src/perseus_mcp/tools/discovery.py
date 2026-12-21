@@ -22,12 +22,20 @@ async def list_text_groups(
     limit: int = 100,
     offset: int = 0,
 ) -> str:
-    """List authors/textgroups and their works from CTS capabilities.
+    """Browse CTS textgroups (authors or collections) and their matching works.
 
-    Optional `language` accepts values such as "greek", "grc", "latin", or
-    "lat". Optional `query` matches author names, textgroup URNs, or work
-    titles. `limit` must be between 1 and 500. Use `offset` with `has_more`
-    to page through matching textgroups.
+    Args:
+        language: Optional original work language, such as "greek", "grc",
+            "latin" or "lat".
+        query: Optional case-insensitive match against author names, URNs
+            or work titles.
+        limit: Number of textgroups to return, from 1 to 500.
+        offset: Zero-based offset into the filtered textgroup list.
+
+    Returns:
+        JSON containing text_groups, total_count, returned_count, offset,
+        limit and has_more. Each entry contains its URN, names and works.
+        Use get_work_resources to discover particular editions.
     """
     if query is not None:
         validate_text(query, allow_empty=True)
@@ -39,12 +47,17 @@ async def list_text_groups(
 
 @_app._upstream_tool(read_only=False)
 async def get_author_resources(author: str, language: str | None = None) -> str:
-    """List CTS works/editions/translations for an author name or textgroup URN.
+    """Discover the available CTS works and resources for an author.
 
-    Examples:
-    - author: "Homer"
-    - author: "tlg0012"
-    - author: "urn:cts:greekLit:tlg0012"
+    Args:
+        author: Author name, textgroup identifier such as "tlg0012", or
+            full CTS textgroup URN.
+        language: Optional original work language filter, such as "latin".
+
+    Returns:
+        JSON with query, language, match_count and authors. Each matching
+        author includes works and their edition/translation metadata. Select
+        an advertised edition URN before fetching citation references.
     """
     validate_selector(author, "author")
     capabilities_xml = await _cts._get_capabilities_cached()
@@ -60,16 +73,20 @@ async def find_author_names(
     limit: int = 100,
     offset: int = 0,
 ) -> str:
-    """Find author/textgroup names by partial name match across Perseus catalogs.
+    """Find author names by partial match across the CTS and Scaife catalogues.
 
-    This merges the legacy CTS capabilities inventory with Scaife's library
-    catalog, then matches author/textgroup name fields only, not work titles.
-    A result can therefore be found when either upstream inventory contains it.
-    `limit` must be between 1 and 500. Use `offset` with `has_more` to page
-    through all matching authors.
-    Examples:
-    - query: "Hom"
-    - query: "Plut"
+    Matches author/textgroup names, merges duplicates by URN, and ranks the
+    results. Either inventory may supply a match when the other is unavailable.
+
+    Args:
+        query: Nonempty author name fragment, for example "Hom" or "Plut".
+        language: Optional original work language filter.
+        limit: Number of matches per page, from 1 to 500.
+        offset: Zero-based offset into the ranked results.
+
+    Returns:
+        JSON containing authors and pagination metadata. Each author includes
+        matched_names, the textgroup URN and a summary of matching works.
     """
     validate_text(query)
     authors = await _discovery._resolve_author_entries(query, language, names_only=True)
@@ -80,14 +97,17 @@ async def find_author_names(
 
 @_app._upstream_tool(read_only=False)
 async def get_work_resources(urn_or_title: str, language: str | None = None) -> str:
-    """List editions/translations/resources for a matching work URN or title.
+    """Find CTS works and their editions or translations by URN or title.
 
-    Optional `language` accepts values such as "greek", "grc", "latin", or
-    "lat" and filters by the original work language.
+    Args:
+        urn_or_title: Work URN or title fragment, for example "Iliad" or
+            "urn:cts:greekLit:tlg0012.tlg001".
+        language: Optional original work language filter, such as "greek".
 
-    Examples:
-    - urn_or_title: "urn:cts:greekLit:tlg0012.tlg001"
-    - urn_or_title: "Iliad"
+    Returns:
+        JSON with match_count and matches, each containing the author and
+        work record, including edition and translation resources. Use the
+        returned resource URN to browse references or retrieve a passage.
     """
     validate_selector(urn_or_title, "urn_or_title")
     capabilities_xml = await _cts._get_capabilities_cached()
