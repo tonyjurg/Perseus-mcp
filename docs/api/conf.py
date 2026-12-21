@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 project = "Perseus MCP"
 author = "Tony Jurg"
+copyright = "2026, Tony Jurg"
 release = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
     "project"
 ]["version"]
