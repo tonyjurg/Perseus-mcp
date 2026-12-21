@@ -9,35 +9,14 @@ searching texts and inspecting upstream availability.
 System overview
 ---------------
 
-.. code-block:: text
+.. figure:: _static/architecture.svg
+   :alt: Architecture showing the MCP client and notebook connecting to the shared
+         FastMCP server, registered tool families, request validation, local cache,
+         and the upstream Perseus CTS and Scaife services.
+   :width: 100%
+   :align: center
 
-   MCP client / AI assistant                 Python / Jupyter notebook
-          | stdio                                 | FastMCP Client
-          +------------------+--------------------+
-                             |
-                     server.py / _app.py
-                     shared FastMCP instance
-                             |
-                  tools/ (registered async tools)
-                             |
-          +------------------+------------------+
-          |                  |                  |
-     CTS operations    Discovery/search    Health/cache tools
-     cts.py            discovery.py         health.py, cache.py
-                       scaife.py, greek.py
-          |                  |                  |
-          +------------------+------------------+
-                             |
-             validation.py / upstream.py / http.py
-                 input, HTTP and payload checks
-                             |
-                     +-------+--------+
-                     |                |
-               Perseus CTS        Scaife APIs
-               XML inventory     JSON / plaintext
-               and passages      catalogue/search
-
-   Metadata requests may use cache.py (memory + local disk).
+   Request flow from client to upstream services, including the optional metadata cache.
 
 The client controls the interaction with the server, including which tools
 an AI assistant may call. Perseus MCP retrieves source material from the

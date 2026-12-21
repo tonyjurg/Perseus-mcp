@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="760" viewBox="0 0 760 760" role="img" aria-labelledby="title description">
+  <title id="title">Perseus MCP software architecture</title>
+  <desc id="description">An MCP client over stdio or a Python notebook using FastMCP connects to the shared server. Registered tools handle CTS retrieval, discovery, search, Scaife retrieval, health probes and metadata caching. Input validation, HTTP transport and payload validation connect these tools to the Perseus CTS and Scaife services. Metadata may be read from or refreshed in the local memory and disk cache.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#526b79"/>
+    </marker>
+    <marker id="cache-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#987130"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #20394b; }
+      .heading { font-size: 19px; font-weight: 700; }
+      .detail { font-size: 14px; fill: #526b79; }
+      .small { font-size: 13px; fill: #526b79; }
+      .module { font-size: 13px; font-family: Consolas, "Liberation Mono", monospace; fill: #126d68; }
+      .dark { fill: #fff; }
+      .dark-detail { fill: #dce8ed; }
+      .flow { fill: none; stroke: #526b79; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .cache-flow { fill: none; stroke: #987130; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 4; }
+      .panel { fill: #fff; stroke: #c9d6d9; stroke-width: 1.5; }
+      .tool { fill: #fff; stroke: #bacfcd; stroke-width: 1.5; }
+      .upstream { fill: #edf4f3; stroke: #9ebdb9; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="758" height="758" rx="14" fill="#fffcf7" stroke="#deded6"/>
+
+  <!-- Entry points -->
+  <rect class="panel" x="24" y="24" width="344" height="76" rx="9"/>
+  <rect class="panel" x="392" y="24" width="344" height="76" rx="9"/>
+  <text class="heading" x="196" y="54" text-anchor="middle">MCP client / AI assistant</text>
+  <text class="detail" x="196" y="78" text-anchor="middle">External application</text>
+  <text class="heading" x="564" y="54" text-anchor="middle">Python / Jupyter notebook</text>
+  <text class="detail" x="564" y="78" text-anchor="middle">FastMCP Client</text>
+
+  <path class="flow" d="M196 100 V145" marker-end="url(#arrow)"/>
+  <path class="flow" d="M564 100 V145" marker-end="url(#arrow)"/>
+  <text class="small" x="210" y="127">stdio</text>
+  <text class="small" x="578" y="127">In-process</text>
+
+  <!-- Shared application -->
+  <rect x="24" y="146" width="712" height="72" rx="9" fill="#20394b"/>
+  <rect x="24" y="146" width="6" height="72" rx="3" fill="#be9a62"/>
+  <text class="heading dark" x="380" y="177" text-anchor="middle">Shared FastMCP server</text>
+  <text class="detail dark-detail" x="380" y="201" text-anchor="middle">server.py  ·  _app.py</text>
+
+  <path class="flow" d="M380 218 V246" marker-end="url(#arrow)"/>
+
+  <!-- Public tool families -->
+  <rect x="24" y="247" width="712" height="183" rx="9" fill="#f1f6f5" stroke="#9ebdb9" stroke-width="1.5"/>
+  <text class="heading" x="42" y="277">Registered MCP tools</text>
+  <text class="detail" x="718" y="277" text-anchor="end">Async Python entry points</text>
+
+  <rect class="tool" x="40" y="296" width="216" height="112" rx="7"/>
+  <text class="heading" x="148" y="323" text-anchor="middle">CTS retrieval</text>
+  <text class="detail" x="148" y="350" text-anchor="middle">Passages and citations</text>
+  <text class="detail" x="148" y="370" text-anchor="middle">Navigation and labels</text>
+  <text class="module" x="148" y="392" text-anchor="middle">tools/cts.py</text>
+
+  <rect class="tool" x="272" y="296" width="216" height="112" rx="7"/>
+  <text class="heading" x="380" y="323" text-anchor="middle">Discovery &amp; search</text>
+  <text class="detail" x="380" y="350" text-anchor="middle">Authors, works, Scaife</text>
+  <text class="detail" x="380" y="370" text-anchor="middle">Queries and passages</text>
+  <text class="module" x="380" y="392" text-anchor="middle">discovery / search / scaife</text>
+
+  <rect class="tool" x="504" y="296" width="216" height="112" rx="7"/>
+  <text class="heading" x="612" y="323" text-anchor="middle">Health &amp; cache</text>
+  <text class="detail" x="612" y="350" text-anchor="middle">Endpoint probes</text>
+  <text class="detail" x="612" y="370" text-anchor="middle">Metadata controls</text>
+  <text class="module" x="612" y="392" text-anchor="middle">tools/health.py · cache.py</text>
+
+  <!-- Transport and optional local metadata -->
+  <path class="flow" d="M254 430 V479" marker-end="url(#arrow)"/>
+  <text class="small" x="268" y="458">Upstream request</text>
+  <path class="cache-flow" d="M625 430 V479" marker-end="url(#cache-arrow)"/>
+  <text class="small" x="608" y="458" text-anchor="end" fill="#987130">Metadata</text>
+
+  <rect class="panel" x="24" y="480" width="460" height="96" rx="9"/>
+  <text class="heading" x="254" y="509" text-anchor="middle">Request and response handling</text>
+  <text class="detail" x="254" y="534" text-anchor="middle">Input validation · HTTP transport · payload checks</text>
+  <text class="module" x="254" y="557" text-anchor="middle">validation.py / http.py / upstream.py</text>
+
+  <rect x="514" y="480" width="222" height="96" rx="9" fill="#fbf4e5" stroke="#be9a62" stroke-width="1.5"/>
+  <text class="heading" x="625" y="509" text-anchor="middle">Metadata cache</text>
+  <text class="detail" x="625" y="534" text-anchor="middle">Memory + local disk</text>
+  <text class="module" x="625" y="557" text-anchor="middle">cache.py</text>
+  <path class="cache-flow" d="M514 530 H485" marker-end="url(#cache-arrow)"/>
+
+  <!-- Upstream services -->
+  <path class="flow" d="M254 576 V619 H196 V649" marker-end="url(#arrow)"/>
+  <path class="flow" d="M254 619 H564 V649" marker-end="url(#arrow)"/>
+  <text class="small" x="380" y="610" text-anchor="middle">Live HTTP requests</text>
+
+  <rect class="upstream" x="24" y="650" width="344" height="78" rx="9"/>
+  <rect class="upstream" x="392" y="650" width="344" height="78" rx="9"/>
+  <text class="heading" x="196" y="681" text-anchor="middle">Perseus CTS</text>
+  <text class="detail" x="196" y="706" text-anchor="middle">XML inventory and passages</text>
+  <text class="heading" x="564" y="681" text-anchor="middle">Scaife APIs</text>
+  <text class="detail" x="564" y="706" text-anchor="middle">JSON search, catalogue and text</text>
+
+  <path class="flow" d="M30 744 H56" marker-end="url(#arrow)"/>
+  <text class="small" x="68" y="748">Request flow</text>
+  <path class="cache-flow" d="M190 744 H216" marker-end="url(#cache-arrow)"/>
+  <text class="small" x="228" y="748">Optional metadata access / refresh</text>
+</svg>
