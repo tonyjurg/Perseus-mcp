@@ -126,7 +126,11 @@ python -m sphinx -W --keep-going -b html docs/api .cache/api-docs
 
 Open `.cache/api-docs/index.html`. Use Google-style `Args`, `Returns`, and `Raises`
 sections for contracts that need more than a summary. Tool docstrings also become
-MCP descriptions, so preserve them when performing structural refactors.
+MCP descriptions, so update the description fixture in
+`tests/fixtures/server_api.json` when intentionally improving them and verify
+that tool names, signatures, input types and defaults remain compatible.
+The `docs/api/tools_*.rst` pages group these tools by task. New public tools
+should be documented under the appropriate tool family.
 
 GitHub Actions builds and publishes the current codebase and published GitHub releases.
 The selector in the API reference switches between Current (main) and tagged
@@ -138,7 +142,9 @@ historical references. Each tag is built in an isolated Python environment.
 The Pages workflow rebuilds on relevant main changes, release publication,
 release edits or deletion, and manual dispatch. Tag pushes do not rebuild the site. Pull requests validate the same build without
 deploying. The complete set is published under `/api/`, with tagged references
-under `/api/versions/`. No local build or manual upload is required.
+under `/api/versions/`. No local build or manual upload is required. Repository Settings > Pages must
+use **GitHub Actions** as the publishing source. The branch-based `main:/docs`
+source runs Jekyll independently and omits the generated Sphinx reference.
 
 For a local preview of the complete set, use
 `python scripts/build_api_docs.py --output .cache/api-docs` after fetching tags.

@@ -68,7 +68,12 @@ _BETACODE_WORD_RE = re.compile(r"[A-Za-z*()/\\=|+]+")
 
 
 def _looks_like_betacode(query: str) -> bool:
-    """Detect explicit Beta Code marks or short ASCII alphabetic queries heuristically."""
+    """Detect explicit Beta Code marks or short ASCII alphabetic queries heuristically.
+
+    Recognizes configured Beta Code markers or an ASCII alphabetic query of
+    at most 32 characters after removing spaces. Callers may override this
+    heuristic with query_format.
+    """
     if any(marker in query for marker in _BETACODE_MARKERS):
         return True
     compact = query.replace(" ", "")
@@ -76,7 +81,12 @@ def _looks_like_betacode(query: str) -> bool:
 
 
 def _betacode_word_to_greek(word: str) -> str:
-    """Convert a Beta Code word, including accents, capitals, and final sigma, to NFC."""
+    """Convert a Beta Code word, including accents, capitals, and final sigma, to NFC.
+
+    Maps Roman letters to Greek, applies combining marks and uppercase
+    indicators, and selects final sigma at the end of the word. The returned
+    Unicode uses NFC composition.
+    """
     output: list[str] = []
     pending_marks: list[str] = []
     uppercase_next = False
@@ -122,7 +132,12 @@ def _betacode_to_greek(query: str) -> str:
 
 
 def _normalize_greek_query(query: str, query_format: str = "auto") -> str:
-    """Normalize Unicode Greek or Beta Code search text to NFC Unicode Greek."""
+    """Normalize Unicode Greek or Beta Code search text to NFC Unicode Greek.
+
+    Accepts auto, betacode and unicode formats. Auto uses the Beta Code
+    heuristic; betacode forces conversion; unicode preserves the supplied
+    characters while applying NFC. An invalid format raises ValueError.
+    """
     normalized_format = _common._normalize_space(query_format).casefold() or "auto"
     if normalized_format not in {"auto", "betacode", "unicode"}:
         raise ValueError("query_format must be one of: auto, betacode, unicode")
@@ -140,7 +155,13 @@ def _normalize_query_for_search(
     query_format: str = "auto",
     preserve_operators: bool = False,
 ) -> str:
-    """Validate a nonempty query and normalize Greek unless operators must be preserved."""
+    """Validate a nonempty query and normalize Greek unless operators must be preserved.
+
+    Both the raw and normalized strings are checked for length and invalid
+    characters. Greek queries are normalized according to query_format,
+    while preserve_operators bypasses transliteration and applies NFC
+    directly. Latin queries otherwise pass through unchanged.
+    """
     validate_text(query)
     lang_code = _common._normalize_search_language(language)
     if preserve_operators:

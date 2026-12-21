@@ -3,7 +3,7 @@
 <a class="perseus-brand" href="{{ pathto('index') }}">
   <img src="{{ pathto('_static/perseus-logo.png', 1) }}" alt="Perseus MCP documentation" />
 </a>
-<p class="brand-caption">API reference</p>
+<p class="brand-caption">Documentation</p>
 {% include "searchbox.html" %}
 {% if docs_versions %}
 <nav class="version-picker" aria-label="Documentation version">
@@ -26,6 +26,7 @@
 {{ super() }}
 <div class="project-links">
   <a href="https://tonyjurg.github.io/Perseus-mcp/">Documentation home <span aria-hidden="true">↗</span></a>
+  <a href="https://tonyjurg.github.io/Perseus-mcp/notebooks/">Example notebooks <span aria-hidden="true">↗</span></a>
   <a href="https://github.com/tonyjurg/Perseus-mcp">GitHub repository <span aria-hidden="true">↗</span></a>
 </div>
 {% endblock %}

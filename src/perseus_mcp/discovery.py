@@ -308,7 +308,13 @@ async def _resolve_author_entries(
     *,
     names_only: bool = False,
 ) -> list[dict[str, Any]]:
-    """Fetch both catalogues concurrently and merge matches; allow one source to fail."""
+    """Fetch both catalogues concurrently and merge matches; allow one source to fail.
+
+    The author selector is validated before fetching. Successful inventory
+    results are merged by textgroup URN and ranked by matching URN/name. If
+    both catalogues fail, the first failure propagates; an empty successful
+    result remains a valid result.
+    """
     if names_only:
         validate_text(author, "author")
     else:
@@ -350,7 +356,12 @@ def _matching_author_entries_from_capabilities(
     *,
     names_only: bool = False,
 ) -> list[dict[str, Any]]:
-    """Find CTS authors by name or URN, with optional original-language filtering."""
+    """Find CTS authors by name or URN, with optional original-language filtering.
+
+    Matches textgroup names and optionally their URNs, filters the
+    associated works by original language, and sorts the matching records by
+    query relevance.
+    """
     query = _common._normalize_space(author)
     if not query:
         raise ValueError("author must not be empty")
@@ -391,7 +402,12 @@ def _list_text_groups_from_capabilities(
     limit: int = 100,
     offset: int = 0,
 ) -> str:
-    """Return a JSON page of matching CTS authors and their works."""
+    """Return a JSON page of matching CTS authors and their works.
+
+    Filters textgroups by language and query against author names, URNs or
+    work titles. The output contains summarized works, not full edition
+    records, and includes the total filtered count and page metadata.
+    """
     limit = _common._bounded_list_limit(limit)
     offset = _common._non_negative_int(offset, "offset")
     root = _capabilities_root(capabilities_xml)
@@ -447,7 +463,12 @@ def _list_text_groups_from_capabilities(
 def _author_resources_from_capabilities(
     capabilities_xml: str, author: str, language: str | None = None
 ) -> str:
-    """Serialize matching CTS authors with their editions and translations."""
+    """Serialize matching CTS authors with their editions and translations.
+
+    The JSON response contains the original query, normalized language,
+    match_count and full author records with their available works and
+    resources.
+    """
     authors = _matching_author_entries_from_capabilities(
         capabilities_xml, author, language
     )
@@ -471,7 +492,12 @@ def _author_name_matches_response(
     limit: int = 100,
     offset: int = 0,
 ) -> str:
-    """Serialize a ranked page of author matches with pagination metadata."""
+    """Serialize a ranked page of author matches with pagination metadata.
+
+    Uses the supplied ranking, slices by offset and limit, and reports
+    total_count before paging. The returned author summaries include
+    matched_names and abbreviated work records.
+    """
     limit = _common._bounded_list_limit(limit)
     offset = _common._non_negative_int(offset, "offset")
     total_count = len(authors)
@@ -519,7 +545,12 @@ def _work_resources_from_capabilities(
     urn_or_title: str,
     language: str | None = None,
 ) -> str:
-    """Find works by URN or title and serialize their available resources."""
+    """Find works by URN or title and serialize their available resources.
+
+    Matches the query against work URNs and titles, with optional original-
+    language filtering. The JSON output includes the associated author
+    record and full edition/translation resources.
+    """
     query = _common._normalize_space(urn_or_title)
     if not query:
         raise ValueError("urn_or_title must not be empty")

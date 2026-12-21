@@ -18,7 +18,14 @@ mcp = FastMCP("perseus")
 def _upstream_tool(
     function=None, *, read_only=True, destructive=False, open_world=True
 ):
-    """Register a tool with advisory MCP behavior hints and structured upstream errors."""
+    """Register a tool with advisory MCP behavior hints and structured upstream errors.
+
+    The decorator preserves the original callable's signature and docstring
+    so the MCP schema and API documentation describe the same function. The
+    read_only, destructive and open_world options describe the client's
+    approval considerations. UpstreamFailure is converted to a ToolError
+    containing safe JSON.
+    """
 
     def register(function):
         """Preserve the public Python signature and register the annotated wrapper."""

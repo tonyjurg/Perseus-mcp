@@ -17,7 +17,13 @@ def validate_text(
     maximum: int = MAX_QUERY_LENGTH,
     allow_empty: bool = False,
 ) -> str:
-    """Reject oversized or non-text input before normalization, without echoing it."""
+    """Reject oversized or non-text input before normalization, without echoing it.
+
+    Returns the input unchanged when it is a string within maximum
+    characters and has no control, format or surrogate characters. Empty or
+    whitespace-only input is accepted only with allow_empty. Invalid types
+    raise TypeError; invalid content raises ValueError.
+    """
     if not isinstance(value, str):
         raise TypeError(f"{name} must be a string")
     if len(value) > maximum:
@@ -112,7 +118,12 @@ def validate_urn(value: str, name: str = "urn") -> str:
 
 
 def validate_optional_urn(value: str | None, name: str) -> str | None:
-    """Keep omitted/blank search scopes optional while bounding their raw input."""
+    """Keep omitted/blank search scopes optional while bounding their raw input.
+
+    Returns None for absent or whitespace-only scopes, and otherwise returns
+    a CTS URN validated with validate_urn. Even blank supplied strings must
+    satisfy the raw length and character limits.
+    """
     if value is None:
         return None
     validate_text(value, name, maximum=MAX_URN_LENGTH, allow_empty=True)
@@ -120,7 +131,11 @@ def validate_optional_urn(value: str | None, name: str) -> str | None:
 
 
 def validate_selector(value: str, name: str) -> str:
-    """Bound author/title selectors and validate them as URNs when supplied as URNs."""
+    """Bound author/title selectors and validate them as URNs when supplied as URNs.
+
+    Accepts bounded text names or titles. A value beginning with urn: after
+    whitespace inspection must satisfy CTS URN syntax.
+    """
     validate_text(value, name)
     if value.strip().casefold().startswith("urn:"):
         validate_urn(value, name)

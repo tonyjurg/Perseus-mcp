@@ -45,7 +45,12 @@ _CTS_URN_RE = re.compile(r"urn:cts:[^\s\"'<>]+")
 
 
 async def _get_scaife_library_catalog_cached(refresh: bool = False) -> str:
-    """Return validated Scaife catalogue JSON, optionally refreshing both caches."""
+    """Return validated Scaife catalogue JSON, optionally refreshing both caches.
+
+    Uses the Scaife library catalogue URL and a JSON disk namespace. Setting
+    refresh bypasses existing metadata entries; the fetcher and disk
+    validator both check the catalogue shape.
+    """
     return await _cache._cached_text(
         "scaife_library",
         {"url": SCAIFE_LIBRARY_CATALOG},
@@ -59,7 +64,12 @@ async def _get_scaife_library_catalog_cached(refresh: bool = False) -> str:
 
 
 def _urn_scope_values_from_author_entries(authors: list[dict[str, Any]]) -> list[str]:
-    """Collect unique author, work, and resource URNs for local search filtering."""
+    """Collect unique author, work, and resource URNs for local search filtering.
+
+    Collects textgroup, work and resource URNs in insertion order, removing
+    duplicates. These values identify which results belong to a resolved
+    author.
+    """
     prefixes: list[str] = []
 
     def add(value: str | None) -> None:
@@ -96,7 +106,12 @@ def _extract_cts_urns(value: Any) -> list[str]:
 
 
 def _urn_matches_scope(urn: str, scope_urns: list[str]) -> bool:
-    """Match a URN at a scope boundary, including subordinate works and passages."""
+    """Match a URN at a scope boundary, including subordinate works and passages.
+
+    A match requires equality or a dot/colon hierarchy boundary after the
+    scope URN. This prevents unrelated URNs sharing a textual prefix from
+    being counted as part of the author scope.
+    """
     for scope_urn in scope_urns:
         if urn == scope_urn or urn.startswith((f"{scope_urn}.", f"{scope_urn}:")):
             return True
@@ -167,7 +182,13 @@ def _filter_scaife_search_response_by_author(
     author: str,
     authors: list[dict[str, Any]],
 ) -> str:
-    """Filter the current result page by author URNs and annotate the scope/counts."""
+    """Filter the current result page by author URNs and annotate the scope/counts.
+
+    Works with an object containing a results list or a top-level result
+    list. It keeps entries containing a URN under a resolved scope, and adds
+    author_scope metadata describing the original and filtered page counts.
+    It does not recompute the full corpus total.
+    """
     data = json.loads(response_text)
     scope_urns = _urn_scope_values_from_author_entries(authors)
 

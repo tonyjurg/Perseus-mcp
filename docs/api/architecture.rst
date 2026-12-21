@@ -1,52 +1,156 @@
-Modules and compatibility
-=========================
+Software architecture
+=====================
 
-Existing notebooks continue to use::
+Perseus MCP is a small Python server that translates MCP tool calls into
+requests to the Perseus Digital Library and the Scaife Viewer. It provides
+a consistent interface for discovering editions, reading cited passages,
+searching texts and inspecting upstream availability.
 
-    from perseus_mcp import server
-    from fastmcp import Client
+System overview
+---------------
 
-    client = Client(server.mcp)
+.. code-block:: text
 
-All existing tool names, argument defaults, descriptions, return formats, and the
-``perseus-mcp`` / ``python -m perseus_mcp`` entry points remain unchanged.
-Direct calls such as ``await server.get_passage(urn)`` and the notebook's
-``server._normalize_query_for_search(...)`` helper still work.
+   MCP client / AI assistant                 Python / Jupyter notebook
+          | stdio                                 | FastMCP Client
+          +------------------+--------------------+
+                             |
+                     server.py / _app.py
+                     shared FastMCP instance
+                             |
+                  tools/ (registered async tools)
+                             |
+          +------------------+------------------+
+          |                  |                  |
+     CTS operations    Discovery/search    Health/cache tools
+     cts.py            discovery.py         health.py, cache.py
+                       scaife.py, greek.py
+          |                  |                  |
+          +------------------+------------------+
+                             |
+             validation.py / upstream.py / http.py
+                 input, HTTP and payload checks
+                             |
+                     +-------+--------+
+                     |                |
+               Perseus CTS        Scaife APIs
+               XML inventory     JSON / plaintext
+               and passages      catalogue/search
 
-Responsibilities
+   Metadata requests may use cache.py (memory + local disk).
+
+The client controls the interaction with the server, including which tools
+an AI assistant may call. Perseus MCP retrieves source material from the
+public upstream services. The default server requires no model-provider
+credentials or database.
+
+From a request to a result
+--------------------------
+
+Consider ``get_passage_plaintext`` with a CTS passage URN.
+
+#. The client sends the tool name and its arguments through MCP. The tool
+   schema is derived from the typed Python function.
+#. The tool in :mod:`perseus_mcp.tools.cts` delegates to the CTS
+   implementation. Input validation checks the URN structure before
+   any request is sent.
+#. The shared asynchronous HTTP client sends a CTS GetPassage request
+   and streams the response within configured size and time limits.
+#. The response is checked as the expected CTS XML, parsed with
+   defusedxml and converted into readable Unicode text.
+#. FastMCP returns this string to the caller. Expected upstream failures
+   are converted into safe, structured tool errors.
+
+Other operations use the same path with different sources and output
+formats. A search returns Scaife JSON. Discovery tools can locally filter
+catalogue metadata. Reference tools can construct navigation XML when
+an upstream CTS navigation operation returns an unusable payload.
+
+Module responsibilities
+-----------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 32 68
+
+   * - Module
+     - Responsibility
+   * - :mod:`perseus_mcp.server`
+     - CLI startup and the compatibility facade used by existing notebooks.
+   * - :mod:`perseus_mcp._app`
+     - Owns the FastMCP instance, registers tools and translates expected
+       upstream failures to MCP tool errors.
+   * - :doc:`MCP tools <tools>`
+     - Public async functions grouped into discovery, CTS, search, Scaife,
+       cache and health operations.
+   * - :mod:`perseus_mcp.cts`
+     - CTS request construction, XML extraction, reference pagination and
+       navigation fallbacks.
+   * - :mod:`perseus_mcp.scaife`
+     - Catalogue caching, safe resource URL construction and result scoping.
+   * - :mod:`perseus_mcp.discovery`
+     - Extracts, ranks and merges author/work inventories.
+   * - :mod:`perseus_mcp.greek`
+     - Unicode NFC normalization and Beta Code conversion for Greek search.
+   * - :mod:`perseus_mcp.http`
+     - Reuses connections, bounds streamed responses and handles upstream
+       cooldowns and redirects.
+   * - :mod:`perseus_mcp.cache`
+     - Metadata expiry, per-user disk paths, atomic writes and cache removal.
+   * - :mod:`perseus_mcp.validation` and :mod:`perseus_mcp.upstream`
+     - Validate caller input and upstream payloads, and provide safe error codes.
+   * - :mod:`perseus_mcp._common`
+     - Shared language, pagination, whitespace and XML-name helpers.
+
+The implementation modules import their dependencies directly. Importing
+``perseus_mcp.server`` loads the tool modules, which register with the shared
+application under normal Python import semantics. Importing the package for
+documentation starts no transport and fetches no upstream data.
+
+Data and caching
 ----------------
 
-* ``server`` preserves the old import surface and validates startup settings.
-* ``_app`` owns the single FastMCP instance and the tool error adapter.
-* ``http`` owns the shared HTTP client, streaming limits, and transport errors.
-* ``cache`` owns memory/disk entries, expiry, atomic writes, and cache removal.
-* ``cts`` requests and parses CTS XML and constructs navigation fallback XML.
-* ``scaife`` builds URLs, caches the catalogue, and filters search results.
-* ``greek`` handles Beta Code and Unicode search normalization.
-* ``discovery`` parses and merges author/work inventories.
-* ``_common`` normalizes XML text, languages, and pagination arguments.
-* ``upstream`` validates payloads and defines safe errors and retry hints.
-* ``validation`` bounds input strings and checks CTS syntax before cache/network use.
-* ``tools`` contains the async MCP entry points grouped by responsibility.
+* CTS XML is useful for retaining original markup and citation metadata.
+  Scaife supplies JSON search results, metadata and plaintext.
+* Selected discovery and pagination tools serialize locally shaped data as
+  JSON strings. Clients can decode them with ``json.loads()``.
+* The metadata cache stores CTS GetCapabilities, GetValidReff and the
+  Scaife catalogue. In-process memory and per-user disk caches share request
+  keys, while ordinary passage and search calls fetch live data.
+* The default metadata expiry is 24 hours. Cache location, expiry and
+  disabling can be configured through environment variables.
+* Validated memory entries and fresh fetches avoid repeated parsing.
+  Read-from-disk entries are validated before use; cache writes are atomic.
 
-Implementation modules import their dependencies directly; none imports
-``server``. Importing ``server`` loads the tool modules, which register with the
-shared application once under normal Python import semantics. Importing or
-documenting the package starts no transport and fetches no upstream data.
+Reliability and security
+------------------------
 
-Compatibility details
----------------------
+The server validates bounded URNs and search inputs. HTTP connections are
+reused on the current event loop. Responses are subject to a decoded-byte
+limit and a total body deadline. Redirects are restricted to the same HTTPS
+origin. XML parsing rejects unsafe DTD and entity declarations.
 
-The facade forwards moved attributes to their owning module, including writes
-used by existing notebook/test monkeypatches. HTTP client and cache state have
-one owner, so ``server._HTTP_CLIENT`` reflects client creation and cleanup even
-when the operation was performed through ``perseus_mcp.http``.
+A 429 or 503 Retry-After response may set a process-local origin cooldown.
+Calls during the cooldown fail without sending another request. There are no
+automatic retries; the caller can decide when to retry or use another source.
+The :func:`perseus_mcp.tools.health.probe_endpoints` tool can distinguish
+upstream reachability from response validity.
 
-Internal dependencies are accessed through their owning modules. The explicit ``__all__`` lists
-identify historical names re-exported by the facade. Private helpers remain
-available for compatibility but are implementation details. Function
-``__module__`` values now identify their implementation modules; source inspection reflects those implementation paths.
+Python compatibility
+--------------------
 
-Cache fetchers must return already validated text (production fetchers use
-``http._get``). ``cache._cached_text`` runs ``disk_validator`` only for untrusted
-disk loads; validated memory entries and fresh fetches avoid repeated parsing.
+Existing notebooks can continue to connect to the in-process server:
+
+.. code-block:: python
+
+   from perseus_mcp import server
+   from fastmcp import Client
+
+   client = Client(server.mcp)
+
+The server facade forwards moved attributes to their owning modules,
+including state accessed by older tests and notebooks. Internal helpers
+are documented for maintainers, but the registered tool names and supported
+arguments form the client-facing contract.
+
+For the next step, see :doc:`usage` or the :doc:`tools` reference.

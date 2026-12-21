@@ -3,32 +3,44 @@
    :align: right
    :class: api-hero-logo
 
-Perseus MCP
-===========
+Perseus MCP documentation
+=========================
 
 .. container:: api-intro
 
-   Python tools for discovering, searching, and reading Greek and Latin texts.
+   Explore Greek and Latin texts through the Model Context Protocol (MCP),
+   with searchable editions, passage retrieval and reproducible research workflows.
 
-Reference for |docs_version|, package version |release|.
-Explore the API, or choose a tagged release from the version selector.
+This documentation covers |docs_version| (package version |release|).
+Choose a published release from the sidebar version selector to inspect its API.
 
 .. container:: api-links
 
-   :doc:`Modules and compatibility <architecture>`
-   How the server is organized and how existing notebook integrations work.
+   :doc:`Start using Perseus MCP <usage>`
+   Install the server, connect a client and retrieve your first passage.
 
-   :doc:`Functions and tools <modules>`
-   Signatures, parameters, and behavior for every module and MCP tool.
+   :doc:`Software architecture <architecture>`
+   Understand the flow of a tool call, upstream services and local metadata.
+
+   :doc:`MCP tools <tools>`
+   Browse every tool by task, with parameters, return formats and behavior.
+
+   :doc:`Python API reference <modules>`
+   Explore the source modules and implementation functions.
 
 .. toctree::
    :maxdepth: 2
-   :hidden:
+   :caption: Guides
+
+   usage
+   architecture
+
+.. toctree::
+   :maxdepth: 2
    :caption: Reference
 
-   architecture
+   tools
    modules
 
 * :ref:`genindex`
 * :ref:`modindex`
-

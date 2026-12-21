@@ -115,6 +115,24 @@ def module_reference(source: Path) -> str:
     return "\n".join(sections)
 
 
+def verify_current_tools(source: Path, output: Path) -> None:
+    """Require a rendered reference entry for each public async tool function."""
+    for module in sorted((source / "src/perseus_mcp/tools").glob("*.py")):
+        members = [
+            node.name
+            for node in ast.parse(module.read_text(encoding="utf-8")).body
+            if isinstance(node, ast.AsyncFunctionDef) and not node.name.startswith("_")
+        ]
+        if not members:
+            continue
+        page = output / f"tools_{module.stem}.html"
+        html = page.read_text(encoding="utf-8")
+        for name in members:
+            target = f"perseus_mcp.tools.{module.stem}.{name}"
+            if f'id="{target}"' not in html:
+                raise RuntimeError(f"Missing tool reference for {target} in {page}")
+
+
 def build(
     source: Path, docs: Path, output: Path, python: Path, label: str, entries: list
 ) -> None:
@@ -190,6 +208,7 @@ def main() -> None:
         entries[0]["label"],
         entries,
     )
+    verify_current_tools(ROOT, output)
     for entry in entries[1:]:
         with tempfile.TemporaryDirectory(prefix="perseus-docs-") as temporary:
             workspace = Path(temporary)
@@ -241,8 +260,8 @@ def main() -> None:
     for entry in entries:
         if not (entry["output"] / "index.html").is_file():
             raise RuntimeError(f"Missing documentation for {entry['label']}")
-        for name in ("index.html", "modules.html"):
-            verify_selector(entry["output"] / name, entries, entry["output"])
+        for page in entry["output"].glob("*.html"):
+            verify_selector(page, entries, entry["output"])
         for source_page in (entry["output"] / "_modules").rglob("*.html"):
             verify_selector(source_page, entries, entry["output"])
     (output / "versions.json").write_text(
