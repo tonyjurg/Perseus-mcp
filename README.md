@@ -252,25 +252,23 @@ fixtures and mocked asynchronous HTTP calls. GitHub Actions separately verifies
 the supported Python and operating-system matrix, package artifacts, secrets,
 release tags, and publication.
 
-The workflow files under `.github/workflows/` are the executable source of
-truth.
+The workflow files under [`.github/workflows/`](.github/workflows/) are the executable source of truth.
 
 ### Test suite organization
 
-Pytest is configured in `pyproject.toml` to import from `src/` and discover
-tests under `tests/`.
+Pytest is configured in [`pyproject.toml`](pyproject.toml) to import from [`src/`](src/) and discover tests under [`tests/`](tests/).
 
 | Test module | Main responsibility |
 | --- | --- |
-| `test_author_resources.py` | CTS author, work, and resource parsing; merged-author behavior |
-| `test_disk_cache.py` | Atomic cache writes, cache disabling, cleanup, and concurrent writers |
-| `test_exploration_tools.py` | Discovery, navigation, cache tools, author scope, and structured responses |
-| `test_greek_query_normalization.py` | Unicode Greek, Beta Code, Scaife parameters, and search operators |
-| `test_limits_and_language.py` | Result limits, paging bounds, and language aliases |
-| `test_packaging.py` | Metadata, dependencies, documentation assets, notebooks, and workflow expectations |
-| `test_scaife_urls.py` | Safe URL construction and CTS URN percent encoding |
-| `test_shared_http_client.py` | Connection reuse, event-loop changes, shutdown, and HTTP errors |
-| `test_xml_hardening.py` | Safe XML parsing and rejection of entity-based XML attacks |
+| [`test_author_resources.py`](tests/test_author_resources.py) | CTS author, work, and resource parsing; merged-author behavior |
+| [`test_disk_cache.py`](tests/test_disk_cache.py) | Atomic cache writes, cache disabling, cleanup, and concurrent writers |
+| [`test_exploration_tools.py`](tests/test_exploration_tools.py) | Discovery, navigation, cache tools, author scope, and structured responses |
+| [`test_greek_query_normalization.py`](tests/test_greek_query_normalization.py) | Unicode Greek, Beta Code, Scaife parameters, and search operators |
+| [`test_limits_and_language.py`](tests/test_limits_and_language.py) | Result limits, paging bounds, and language aliases |
+| [`test_packaging.py`](tests/test_packaging.py) | Metadata, dependencies, documentation assets, notebooks, and workflow expectations |
+| [`test_scaife_urls.py`](tests/test_scaife_urls.py) | Safe URL construction and CTS URN percent encoding |
+| [`test_shared_http_client.py`](tests/test_shared_http_client.py) | Connection reuse, event-loop changes, shutdown, and HTTP errors |
+| [`test_xml_hardening.py`](tests/test_xml_hardening.py) | Safe XML parsing and rejection of entity-based XML attacks |
 
 A regression fix should include a focused test that fails for the original
 problem. Tests should assert observable behavior and cover failure paths and
@@ -293,7 +291,7 @@ replace the automated suite.
 
 Several tests invoke tools with `asyncio.run()`, which creates a new event loop
 for each call. The server uses a process-wide shared `httpx.AsyncClient`, so the
-autouse fixture in `tests/conftest.py` closes and resets that client after every
+autouse fixture in [`tests/conftest.py`] closes and resets that client after every
 test. Tests that manipulate shared client state must also leave it reset.
 
 ### Local test commands
@@ -332,7 +330,7 @@ python -m pytest
 
 ### GitHub Actions test matrix
 
-`.github/workflows/tests.yml` installs the editable project with development
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) installs the editable project with development
 dependencies and runs `python -m pytest` on:
 
 - Ubuntu and Windows;
@@ -346,7 +344,7 @@ the workflow file.
 
 ### Package validation
 
-`.github/workflows/package.yml` checks that the repository produces a valid
+[`.github/workflows/package.yml`](.github/workflows/package.yml) checks that the repository produces a valid
 source distribution and universal wheel. It installs Python 3.12, runs:
 
 ```bash
@@ -357,7 +355,7 @@ python -m twine check dist/*
 and uploads `dist/` as the `python-package` workflow artifact. The workflow is
 path-filtered to package-relevant files and supports manual dispatch.
 
-`tests/test_packaging.py` complements this build by checking repository-level
+[`tests/test_packaging.py`](tests/test_packaging.py) complements this build by checking repository-level
 expectations such as metadata, dependencies, documentation files, notebook
 JSON, and workflow configuration. Both layers matter: metadata tests can pass
 while an isolated build fails, and a package can build while required
@@ -365,7 +363,7 @@ repository assets are missing.
 
 ### Secret scanning
 
-`.github/workflows/secret-scan.yml` rejects tracked OpenRouter keys matching:
+[`.github/workflows/secret-scan.yml`](.github/workflows/secret-scan.yml) rejects tracked OpenRouter keys matching:
 
 ```text
 sk-or-v1-[A-Za-z0-9_-]{20,}
@@ -379,13 +377,13 @@ credentials.
 
 ### Code and dependency security
 
-`.github/workflows/codeql.yml` analyzes both the Python source and GitHub
+[`.github/workflows/codeql.yml`](.github/workflows/codeql.yml) analyzes both the Python source and GitHub
 Actions workflows on pushes to `main` and `development`, on pull requests, and
 weekly. Python analysis uses CodeQL's security-and-quality query suite, while
 workflow analysis uses the security-extended suite. The workflow also supports
 manual dispatch for configuration checks.
 
-`.github/workflows/dependency-review.yml` runs on every pull request and fails
+[`.github/workflows/dependency-review.yml`](.github/workflows/dependency-review.yml) runs on every pull request and fails
 when a changed dependency introduces a known vulnerability of moderate or
 higher severity. Dependabot checks both Python and GitHub Actions dependencies
 weekly. Its default labels are intentionally used so update pull requests do
@@ -393,12 +391,12 @@ not depend on repository-specific labels being pre-created.
 
 ### Release and publication gates
 
-`.github/workflows/release.yml` runs for `v*` tags or manual dispatch. For tag
+[`.github/workflows/release.yml`](.github/workflows/release.yml) runs for `v*` tags or manual dispatch. For tag
 runs it verifies that the tag equals `v<project.version>`, builds the wheel and
 source archive, validates both with Twine, attaches them to a generated GitHub
 release, and dispatches the PyPI workflow using the same tag.
 
-`.github/workflows/publish.yml` requires a tag reference, repeats the
+[`.github/workflows/publish.yml`](.github/workflows/publish.yml) requires a tag reference, repeats the
 tag/version check, rebuilds and revalidates the artifacts, and publishes through
 PyPI trusted publishing. The protected `pypi` GitHub environment uses OIDC
 (`id-token: write`), so no long-lived PyPI API token is stored.
@@ -409,13 +407,13 @@ release tag.
 
 ### Documentation deployment
 
-`.github/workflows/pages.yml` builds `docs/` with Jekyll and deploys the
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds `docs/` with Jekyll and deploys the
 generated artifact to GitHub Pages after documentation changes reach `main` or
 `master`. This Pages site is intended primarily for end users; development and
 test-strategy documentation lives in this repository README. Pull requests that
 change the documentation or Pages workflow also build the site for validation,
 without deploying it. Preview the generated site rather than opening
-`docs/index.html` directly: the homepage now shares the Jekyll layout used by
+[`docs/index.html`](docs/index.html) directly: the homepage now shares the Jekyll layout used by
 the other pages.
 
 ### Interpreting failures
@@ -442,17 +440,17 @@ tests in [`tests/testing.md`](tests/testing.md).
 
 The `examples/` directory includes Jupyter notebooks that demonstrate both direct endpoint calls and MCP client usage with real Greek and Latin data:
 
-- `examples/00_install_and_run_perseus_mcp.ipynb` — installation and launch guide covering PyPI, pip, uv, local repository development, MCP client configuration, verification, upgrades, and troubleshooting.
-- `examples/01_basic_cts_workflow.ipynb` — minimal direct CTS requests.
-- `examples/02_search_and_navigation.ipynb` — direct Scaife JSON search and CTS navigation from valid references.
-- `examples/03_mcp_connection_homer_iliad.ipynb` — FastMCP client connection, Homer resource discovery, and *Iliad* Greek passage analysis.
-- `examples/04_mcp_greek_search_and_navigation.ipynb` — MCP Greek search with Unicode/Beta Code, valid references, and passage navigation.
-- `examples/05_mcp_all_tools.ipynb` — complete MCP tool catalog with descriptions and input schemas.
-- `examples/06_openrouter_llm_mcp_interaction.ipynb` — optional OpenRouter LLM tool-calling loop over the local MCP tools, using OpenRouter's Free Models Router by default.
-- `examples/07_mcp_advanced_search_options.ipynb` — MCP form/lemma search, Scaife operator queries, and author-scoped search examples.
-- `examples/08_mcp_cache_and_search_tools.ipynb` — advanced demonstration of cache tools, paged references, scoped search, reader search, highlights, and Scaife metadata/text retrieval.
-- `examples/09_openrouter_philo_politeia_analysis.ipynb` — OpenRouter-assisted, evidence-first analysis of `πολιτεία` in Philo of Alexandria using scoped MCP search results and cited passages.
-- `examples/10_mcp_latin_augustine_workflow.ipynb` — Latin-language discovery, CTS navigation, passage retrieval, and a small text analysis using Augustine's *Epistulae* selections.
+- [`examples/00_install_and_run_perseus_mcp.ipynb`](examples/00_install_and_run_perseus_mcp.ipynb) — installation and launch guide covering PyPI, pip, uv, local repository development, MCP client configuration, verification, upgrades, and troubleshooting.
+- [`examples/01_basic_cts_workflow.ipynb`](examples/01_basic_cts_workflow.ipynb) — minimal direct CTS requests.
+- [`examples/02_search_and_navigation.ipynb`](examples/02_search_and_navigation.ipynb) — direct Scaife JSON search and CTS navigation from valid references.
+- [`examples/03_mcp_connection_homer_iliad.ipynb`](examples/03_mcp_connection_homer_iliad.ipynb) — FastMCP client connection, Homer resource discovery, and *Iliad* Greek passage analysis.
+- [`examples/04_mcp_greek_search_and_navigation.ipynb`](examples/04_mcp_greek_search_and_navigation.ipynb) — MCP Greek search with Unicode/Beta Code, valid references, and passage navigation.
+- [`examples/05_mcp_all_tools.ipynb`](examples/05_mcp_all_tools.ipynb) — complete MCP tool catalog with descriptions and input schemas.
+- [`examples/06_openrouter_llm_mcp_interaction.ipynb`](examples/06_openrouter_llm_mcp_interaction.ipynb) — optional OpenRouter LLM tool-calling loop over the local MCP tools, using OpenRouter's Free Models Router by default.
+- [`examples/07_mcp_advanced_search_options.ipynb`](examples/07_mcp_advanced_search_options.ipynb) — MCP form/lemma search, Scaife operator queries, and author-scoped search examples.
+- [`examples/08_mcp_cache_and_search_tools.ipynb`](examples/08_mcp_cache_and_search_tools.ipynb) — advanced demonstration of cache tools, paged references, scoped search, reader search, highlights, and Scaife metadata/text retrieval.
+- [`examples/09_openrouter_philo_politeia_analysis.ipynb](examples/09_openrouter_philo_politeia_analysis.ipynb) — OpenRouter-assisted, evidence-first analysis of `πολιτεία` in Philo of Alexandria using scoped MCP search results and cited passages.
+- [`examples/10_mcp_latin_augustine_workflow.ipynb`](examples/10_mcp_latin_augustine_workflow.ipynb) — Latin-language discovery, CTS navigation, passage retrieval, and a small text analysis using Augustine's *Epistulae* selections.
 
 Run them after installing the project dependencies. The MCP notebooks use
 FastMCP's in-process client transport and call the same tools exposed to
@@ -564,29 +562,6 @@ PyPI does not allow replacing an existing release. Update `project.version` in
 version only once. The package build workflow also builds and checks artifacts
 in CI without publishing them.
 
-### Automated GitHub release and PyPI publishing
-
-The release automation follows the same trusted-publishing pattern as
-MorphKit:
-
-1. Set the release version in `pyproject.toml`, for example `1.2.3`.
-2. Merge the version change to the commit that should be released.
-3. Create and push the matching tag, for example `v1.2.3`.
-4. The `Build release artifacts` workflow verifies the tag/version match,
-   builds and validates both distributions, and attaches them to a generated
-   GitHub release.
-5. That workflow dispatches `Publish to PyPI`, which rebuilds and validates the
-   package before publishing through PyPI trusted publishing.
-
-Configure the repository once before the first automated upload:
-
-- Create a GitHub Actions environment named `pypi`.
-- In the existing PyPI project settings, or as a pending publisher before the
-  first upload, add a trusted publisher for owner `tonyjurg`, repository
-  `Perseus-mcp`, workflow `publish.yml`, and environment `pypi`.
-- Do not add a PyPI API token; the workflow uses GitHub OIDC with
-  `id-token: write`.
-
 The workflows reject a tag such as `v1.2.4` when `project.version` is still
 `1.2.3`. PyPI versions are immutable, so increment the version before retrying
 a release that was already uploaded.
@@ -608,4 +583,4 @@ and documentation changes.
 
 ## License
 
-This project is released under the MIT License. See `LICENSE` for details.
+This project is released under the MIT License. See [`LICENSE`](LICENSE) for details.
